@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import dynamic from "next/dynamic";
 import { demoActivity, demoJobs, demoTeam, designers } from "@/lib/demo-data";
 import {
   canTransition,
@@ -15,7 +16,6 @@ import {
 } from "@/lib/production";
 import { DemoNotice, WorkspaceHeader, WorkspaceSidebar } from "./workspace/navigation";
 import { WorkspaceContent } from "./workspace/content";
-import { OrderDialog } from "./workspace/order-dialog";
 import {
   defaultSectionForRole,
   nextReference,
@@ -31,6 +31,10 @@ import type {
   TeamMember,
   WorkflowCounts,
 } from "./workspace/types";
+
+const OrderDialog = dynamic(() =>
+  import("./workspace/order-dialog").then((module) => module.OrderDialog),
+);
 
 export function WorkspaceDemo() {
   const [role, setRole] = useState<Role>("manager");

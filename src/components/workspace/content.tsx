@@ -1,11 +1,17 @@
 import type { RefObject } from "react";
+import dynamic from "next/dynamic";
 import { jobStatusLabels, jobStatuses, type JobStatus, type PrintJob, type Role, type WorkspaceSection } from "@/lib/production";
-import { ActivityView } from "./activity";
 import { Icon } from "./icon";
 import { JobList } from "./job-list";
 import { RoleOverview } from "./overview";
-import { TeamAdminView } from "./team-admin-view";
 import type { ActivityItem, FilterStatus, TeamMember, WorkflowCounts } from "./types";
+
+const ActivityView = dynamic(() =>
+  import("./activity-view").then((module) => module.ActivityView),
+);
+const TeamAdminView = dynamic(() =>
+  import("./team-admin-view").then((module) => module.TeamAdminView),
+);
 
 export function WorkspaceContent({
   role,
