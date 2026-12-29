@@ -1,4 +1,4 @@
-import type { Role, PrintJob } from "@/lib/production";
+import { formatCurrency, type PrintJob, type Role } from "@/lib/production";
 import { ActivityPanel } from "./activity";
 import { Icon } from "./icon";
 import type { ActivityItem, WorkflowCounts } from "./types";
@@ -21,6 +21,7 @@ export function RoleOverview({
       <Metrics role={role} person={person} jobs={jobs} counts={counts} />
       {(role === "ceo" || role === "manager") && (
         <div className="overview-panels">
+          <SalesOrdersPanel jobs={jobs} />
           <StagePanel counts={counts} />
           <ActivityPanel activity={activity.slice(0, 3)} />
         </div>
@@ -44,6 +45,84 @@ export function RoleOverview({
         </div>
       )}
     </>
+  );
+}
+
+function SalesOrdersPanel({ jobs }: { jobs: PrintJob[] }) {
+  const products = jobs.reduce(
+    (totals, job) => {
+      const current = totals.get(job.product) ?? { orders: 0, valueCents: 0 };
+      current.orders += 1;
+      current.valueCents += job.unitPriceCents * job.quantity;
+      totals.set(job.product, current);
+      return totals;
+    },
+    new Map<PrintJob["product"], { orders: number; valueCents: number }>(),
+  );
+  const totalValue = jobs.reduce(
+    (total, job) => total + job.unitPriceCents * job.quantity,
+    0,
+  );
+  const completedOrders = jobs.filter((job) => job.status === "complete").length;
+  const completionRate = jobs.length
+    ? Math.round((completedOrders / jobs.length) * 100)
+    : 0;
+  const maximumProductValue = Math.max(
+    0,
+    ...Array.from(products.values(), (product) => product.valueCents),
+  );
+  const productRows = Array.from(products).sort(
+    ([, first], [, second]) => second.valueCents - first.valueCents,
+  );
+
+  return (
+    <section aria-labelledby="sales-orders-heading" className="overview-card sales-orders-card">
+      <div className="overview-card-heading">
+        <div>
+          <h2 id="sales-orders-heading">Sales and orders</h2>
+          <p>Recorded job value and order mix by print product</p>
+        </div>
+        <Icon name="activity" size={18} />
+      </div>
+      <div className="sales-summary">
+        <div>
+          <span>Recorded order value</span>
+          <strong>{formatCurrency(totalValue)}</strong>
+        </div>
+        <div>
+          <span>Orders</span>
+          <strong>{jobs.length}</strong>
+        </div>
+        <div>
+          <span>Completion rate</span>
+          <strong>{completionRate}%</strong>
+        </div>
+      </div>
+      <div aria-label="Revenue and order count by print product" className="sales-product-list">
+        {productRows.map(([product, totals]) => (
+          <div className="sales-product-row" key={product}>
+            <span className="sales-product-name">{product}</span>
+            <span className="sales-product-bar">
+              <span
+                aria-hidden="true"
+                style={{
+                  width: maximumProductValue
+                    ? `${(totals.valueCents / maximumProductValue) * 100}%`
+                    : "0%",
+                }}
+              />
+            </span>
+            <strong>{formatCurrency(totals.valueCents)}</strong>
+            <span className="sales-product-orders">
+              {totals.orders} {totals.orders === 1 ? "order" : "orders"}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="sales-footnote">
+        Order value uses quantity × unit price; taxes and discounts are excluded.
+      </p>
+    </section>
   );
 }
 

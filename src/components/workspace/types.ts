@@ -20,6 +20,8 @@ export type NavigationItem = {
 export type FieldErrors = Partial<
   Record<
     | "customer"
+    | "customerEmail"
+    | "customerPhone"
     | "product"
     | "width"
     | "height"

@@ -76,6 +76,7 @@ export function WorkspaceDemo() {
   ];
   if (canManageOrders) {
     navItems.push({ id: "orders", label: "Orders", icon: "orders" });
+    navItems.push({ id: "customers", label: "Customers", icon: "customers" });
   }
   navItems.push({
     id: "production",
@@ -204,6 +205,8 @@ export function WorkspaceDemo() {
     const formData = new FormData(event.currentTarget);
     const parsed = orderInputSchema.safeParse({
       customer: formData.get("customer"),
+      customerEmail: formData.get("customerEmail"),
+      customerPhone: formData.get("customerPhone"),
       product: formData.get("product"),
       width: formData.get("width"),
       height: formData.get("height"),
@@ -238,6 +241,8 @@ export function WorkspaceDemo() {
         jobs.map((job) => job.orderId),
       ),
       customer: order.customer,
+      customerEmail: order.customerEmail,
+      customerPhone: order.customerPhone,
       product: order.product,
       width: order.width,
       height: order.height,
@@ -272,6 +277,8 @@ export function WorkspaceDemo() {
       ? "Production overview"
       : section === "orders"
         ? "Orders"
+        : section === "customers"
+          ? "Customers"
         : section === "activity"
           ? "System activity"
           : section === "settings"
@@ -284,6 +291,8 @@ export function WorkspaceDemo() {
   const pageDescription =
     section === "overview"
       ? rolePageCopy[role]
+      : section === "customers"
+        ? "Customer contact details and order totals from recorded work."
       : section === "activity"
         ? "Recent handoffs and changes across the print workflow."
         : section === "settings"

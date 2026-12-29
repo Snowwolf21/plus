@@ -66,6 +66,35 @@ export function OrderDialog({
               {errors.customer && <small className="field-error" id="customer-error">{errors.customer}</small>}
             </label>
             <label className="form-field">
+              <span>Email</span>
+              <input
+                aria-describedby={errors.customerEmail ? "customer-email-error" : undefined}
+                aria-invalid={Boolean(errors.customerEmail)}
+                autoComplete="email"
+                name="customerEmail"
+                onBlur={(event) => onFieldBlur("customerEmail", event.currentTarget.value)}
+                placeholder="orders@example.com"
+                required
+                type="email"
+              />
+              {errors.customerEmail && <small className="field-error" id="customer-email-error">{errors.customerEmail}</small>}
+            </label>
+            <label className="form-field">
+              <span>Phone number</span>
+              <input
+                aria-describedby={errors.customerPhone ? "customer-phone-error" : undefined}
+                aria-invalid={Boolean(errors.customerPhone)}
+                autoComplete="tel"
+                inputMode="tel"
+                name="customerPhone"
+                onBlur={(event) => onFieldBlur("customerPhone", event.currentTarget.value)}
+                placeholder="+1 415 555 0100"
+                required
+                type="tel"
+              />
+              {errors.customerPhone && <small className="field-error" id="customer-phone-error">{errors.customerPhone}</small>}
+            </label>
+            <label className="form-field">
               <span>Print product</span>
               <select
                 aria-describedby={errors.product ? "product-error" : undefined}

@@ -36,6 +36,8 @@ export const jobSchema = z.object({
   taskId: z.string().min(1),
   orderId: z.string().min(1),
   customer: z.string().min(1),
+  customerEmail: z.email(),
+  customerPhone: z.string().min(7).max(30),
   product: z.enum(["Flyers", "Stickers", "Banners"]),
   width: z.number().positive(),
   height: z.number().positive(),
@@ -53,6 +55,12 @@ export type PrintJob = z.infer<typeof jobSchema>;
 
 export const orderInputSchema = z.object({
   customer: z.string().trim().min(2, "Enter the customer or business name."),
+  customerEmail: z.string().trim().email("Enter a valid email address."),
+  customerPhone: z
+    .string()
+    .trim()
+    .min(7, "Enter a phone number with at least 7 characters.")
+    .max(30, "Phone number cannot exceed 30 characters."),
   product: z.enum(["Flyers", "Stickers", "Banners"], {
     error: "Choose a print product.",
   }),
@@ -82,6 +90,7 @@ export type NewOrderInput = z.infer<typeof orderInputSchema>;
 export type WorkspaceSection =
   | "overview"
   | "orders"
+  | "customers"
   | "production"
   | "activity"
   | "settings";

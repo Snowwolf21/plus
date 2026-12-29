@@ -950,6 +950,11 @@ a {
   background: var(--surface);
 }
 
+.sales-orders-card {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
 .overview-card-heading {
   display: flex;
   align-items: flex-start;
@@ -1008,6 +1013,76 @@ a {
 .stage-dot--attention { background: #825600; }
 .stage-dot--ready { background: #176b4b; }
 .stage-dot--printing { background: #455a72; }
+
+.sales-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 19px;
+}
+
+.sales-summary > div {
+  display: grid;
+  gap: 2px;
+}
+
+.sales-summary span,
+.sales-product-orders {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.sales-summary strong {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-product-list {
+  display: grid;
+  gap: 11px;
+  margin-top: 19px;
+}
+
+.sales-product-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.6fr) minmax(100px, 2fr) auto minmax(55px, 0.5fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.sales-product-name {
+  font-weight: 600;
+}
+
+.sales-product-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--accent-wash);
+}
+
+.sales-product-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.sales-product-row > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-product-orders {
+  text-align: right;
+}
+
+.sales-footnote {
+  margin: 13px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
 
 .activity-list {
   display: grid;
@@ -1462,6 +1537,72 @@ a {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-medium);
   background: var(--surface);
+}
+
+.customer-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+}
+
+.customer-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.customer-table th {
+  padding: 10px 16px;
+  background: #f7f9fb;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.customer-table td {
+  padding: 13px 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.customer-name,
+.customer-total {
+  font-weight: 600;
+}
+
+.customer-contact {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.customer-work-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.customer-work-list span {
+  color: var(--text-muted);
+}
+
+.customer-cell-label {
+  display: none;
+}
+
+.customer-panel .member-count {
+  font-size: 12px;
+}
+
+.customer-empty {
+  margin: 0;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .admin-panel-heading {
@@ -2170,6 +2311,30 @@ a {
     padding: 16px;
   }
 
+  .sales-summary {
+    gap: 18px;
+    justify-content: space-between;
+  }
+
+  .sales-summary strong {
+    font-size: 18px;
+  }
+
+  .sales-product-row {
+    grid-template-columns: minmax(65px, 0.7fr) minmax(30px, 1fr) auto;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .sales-product-orders {
+    grid-column: 3;
+    font-size: 12px;
+  }
+
+  .sales-footnote {
+    font-size: 12px;
+  }
+
   .stage-list {
     gap: 12px;
     margin-top: 17px;
@@ -2290,6 +2455,50 @@ a {
 
   .activity-view {
     padding: 17px;
+  }
+
+  .customer-table,
+  .customer-table tbody {
+    display: block;
+  }
+
+  .customer-table thead {
+    display: none;
+  }
+
+  .customer-table tbody {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .customer-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-small);
+  }
+
+  .customer-table td {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .customer-table td:first-child,
+  .customer-table td:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .customer-cell-label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
   }
 
   .team-table-head {

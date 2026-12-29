@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "overview"
   | "orders"
+  | "customers"
   | "production"
   | "activity"
   | "settings"
@@ -26,6 +27,13 @@ const iconPaths: Record<IconName, ReactNode> = {
     <>
       <path d="M7 3.75h7l4 4V20a1.25 1.25 0 0 1-1.25 1.25h-9.5A1.25 1.25 0 0 1 6 20V5a1.25 1.25 0 0 1 1-1.25Z" />
       <path d="M14 4v4h4M9 13h6M9 16.5h6" />
+    </>
+  ),
+  customers: (
+    <>
+      <path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20" />
+      <circle cx="9.5" cy="7.5" r="3.5" />
+      <path d="M17 11a3.5 3.5 0 1 0 0-7M17 14.5a4 4 0 0 1 4 4V20" />
     </>
   ),
   production: (

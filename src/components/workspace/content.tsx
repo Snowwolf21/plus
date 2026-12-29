@@ -4,6 +4,7 @@ import { jobStatusLabels, jobStatuses, type JobStatus, type PrintJob, type Role,
 import { Icon } from "./icon";
 import { JobList } from "./job-list";
 import { RoleOverview } from "./overview";
+import { CustomerView } from "./customer-view";
 import type { ActivityItem, FilterStatus, TeamMember, WorkflowCounts } from "./types";
 
 const ActivityView = dynamic(() =>
@@ -96,6 +97,8 @@ export function WorkspaceContent({
         />
       ) : section === "activity" && role === "ceo" ? (
         <ActivityView activity={activity} />
+      ) : section === "customers" && canManageOrders ? (
+        <CustomerView jobs={allJobs} />
       ) : (
         <>
           {section === "overview" && (

@@ -24,6 +24,7 @@ export const roleInitials: Record<Role, string> = {
 export const sectionLabels: Record<WorkspaceSection, string> = {
   overview: "Overview",
   orders: "Orders",
+  customers: "Customers",
   production: "Production",
   activity: "Activity",
   settings: "Team & settings",
