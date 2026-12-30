@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PlusLogo } from "@/components/plus-logo";
 import { designers } from "@/lib/demo-data";
 import { roleLabels, roles, type Role } from "@/lib/production";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 import { Icon } from "./icon";
 import { sectionLabels } from "./config";
 import type { NavigationItem, WorkflowCounts } from "./types";
@@ -32,42 +34,49 @@ export function WorkspaceSidebar({
   "role" | "person" | "initials" | "section" | "navItems" | "counts" | "onNavigate"
 >) {
   return (
-    <aside className="workspace-sidebar">
-      <Link aria-label="Plus home" className="sidebar-brand" href="/">
-        <PlusLogo />
+    <aside className="fixed inset-y-0 left-0 z-20 flex w-62 flex-col border-r border-soft bg-surface px-4 py-6 max-[900px]:w-18 max-[900px]:items-center max-[900px]:px-2 max-sm:hidden">
+      <Link aria-label="Plus home" className="mb-6 w-fit rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-[900px]:mb-5" href="/">
+        <span className="max-[900px]:hidden"><PlusLogo /></span>
+        <span className="hidden max-[900px]:inline-flex"><PlusLogo compact markOnly /></span>
       </Link>
-      <div className="sidebar-rule" />
-      <p className="sidebar-heading">Workspace</p>
-      <nav aria-label="Workspace navigation" className="sidebar-nav">
+      <div className="mb-5 h-px w-full bg-soft" />
+      <p className="mb-2 pl-3 text-xs font-semibold text-muted max-[900px]:hidden">Workspace</p>
+      <nav aria-label="Workspace navigation" className="flex w-full flex-col gap-1">
         {navItems.map((item) => (
-          <button
+          <Button
             aria-current={section === item.id ? "page" : undefined}
-            className={`nav-item${section === item.id ? " nav-item--active" : ""}`}
+            className={`relative w-full justify-start px-3 text-sm max-[900px]:w-12 max-[900px]:justify-center max-[900px]:px-0 ${
+              section === item.id ? "bg-accent-wash text-accent-strong" : ""
+            }`}
             key={item.id}
             onClick={() => onNavigate(item.id)}
+            title={item.label}
             type="button"
+            variant="ghost"
           >
             <Icon name={item.icon} />
-            <span>{item.label}</span>
+            <span className="max-[900px]:hidden">{item.label}</span>
             {item.id === "production" && role === "operator" && counts.readyToPrint > 0 && (
-              <span className="nav-count">{counts.readyToPrint}</span>
+              <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white max-[900px]:absolute max-[900px]:-right-1 max-[900px]:-top-1">
+                {counts.readyToPrint}
+              </span>
             )}
-          </button>
+          </Button>
         ))}
       </nav>
-      <div className="sidebar-bottom">
-        <div className="sidebar-help">
-          <span className="help-mark" aria-hidden="true">?</span>
-          <span>
+      <div className="mt-auto w-full max-[900px]:hidden">
+        <div className="mb-4 flex items-center gap-3 rounded-lg bg-background p-3">
+          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-sm font-semibold text-accent">?</span>
+          <span className="grid text-xs">
             <strong>Need a hand?</strong>
-            <small>Ask your workspace admin</small>
+            <span className="text-muted">Ask your workspace admin</span>
           </span>
         </div>
-        <div className="sidebar-user">
-          <span className="user-avatar">{initials}</span>
-          <span className="user-details">
-            <strong>{person}</strong>
-            <small>{roleLabels[role]}</small>
+        <div className="flex min-w-0 items-center gap-3 border-t border-soft pt-4">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-wash text-xs font-semibold text-accent-strong">{initials}</span>
+          <span className="grid min-w-0 flex-1 text-xs">
+            <strong className="truncate">{person}</strong>
+            <span className="text-muted">{roleLabels[role]}</span>
           </span>
         </div>
       </div>
@@ -99,56 +108,60 @@ export function WorkspaceHeader({
 >) {
   return (
     <>
-      <header className="workspace-topbar">
-        <div className="topbar-mobile-brand">
+      <header className="sticky top-0 z-10 flex h-17 items-center justify-between border-b border-soft bg-background/95 px-[clamp(22px,4vw,56px)] backdrop-blur max-sm:h-15 max-sm:px-4">
+        <div className="hidden max-sm:block">
           <Link aria-label="Plus home" href="/"><PlusLogo compact /></Link>
         </div>
-        <div className="breadcrumbs">
-          <span>Workspace</span>
-          <span aria-hidden="true">/</span>
-          <strong>{sectionLabels[section]}</strong>
+        <div className="flex items-center gap-3 text-sm text-muted max-sm:hidden">
+          <span>Workspace</span><span aria-hidden="true">/</span>
+          <strong className="font-medium text-foreground">{sectionLabels[section]}</strong>
         </div>
-        <div className="topbar-actions">
-          <label className="role-picker">
-            <span>Preview role</span>
-            <select
+        <div className="flex items-center gap-3 max-sm:gap-2">
+          <label className="flex min-h-10 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-3 text-xs max-sm:min-h-9 max-sm:gap-1 max-sm:px-2">
+            <span className="text-muted max-[420px]:hidden">Preview role</span>
+            <Select
               aria-label="Preview workspace as a role"
+              className="min-h-7 w-auto  bg-transparent px-1 text-xs font-semibold focus-visible:outline-offset-0"
               onChange={(event) => onRoleChange(event.target.value)}
               value={role}
             >
               {roles.map((item) => (
                 <option key={item} value={item}>{roleLabels[item]}</option>
               ))}
-            </select>
+            </Select>
           </label>
           {role === "designer" && (
-            <label className="role-picker designer-picker">
-              <span>Designer</span>
-              <select
+            <label className="flex min-h-10 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-3 text-xs max-sm:min-h-9 max-sm:gap-1 max-sm:px-2">
+              <span className="text-muted max-[420px]:hidden">Designer</span>
+              <Select
                 aria-label="Preview designer account"
+                className="min-h-8 w-auto border-0 bg-transparent px-1 text-xs font-semibold focus-visible:outline-offset-0"
                 onChange={(event) => onDesignerChange(event.target.value)}
                 value={selectedDesigner}
               >
                 {designers.map((designer) => <option key={designer}>{designer}</option>)}
-              </select>
+              </Select>
             </label>
           )}
-          <span className="topbar-avatar" title={person}>{initials}</span>
+          <span className="grid size-9 place-items-center rounded-full bg-accent-wash text-xs font-semibold text-accent-strong max-sm:size-7" title={person}>{initials}</span>
         </div>
       </header>
-
-      <nav aria-label="Mobile workspace navigation" className="mobile-nav">
+      <nav aria-label="Mobile workspace navigation" className="sticky top-15 z-10 hidden gap-1 overflow-x-auto border-b border-soft bg-surface px-3 py-1 max-sm:flex">
         {navItems.map((item) => (
-          <button
+          <Button
             aria-current={section === item.id ? "page" : undefined}
-            className={`mobile-nav-item${section === item.id ? " mobile-nav-item--active" : ""}`}
+            className={`shrink-0 ${
+              section === item.id ? "bg-accent-wash text-accent-strong" : ""
+            }`}
             key={item.id}
             onClick={() => onNavigate(item.id)}
+            size="mobile-nav"
             type="button"
+            variant="ghost"
           >
-            <Icon name={item.icon} size={16} />
-            <span>{item.label}</span>
-          </button>
+            <Icon name={item.icon} size={15} />
+            {item.label}
+          </Button>
         ))}
       </nav>
     </>
@@ -157,11 +170,11 @@ export function WorkspaceHeader({
 
 export function DemoNotice() {
   return (
-    <div className="demo-notice">
-      <span className="demo-notice-mark" aria-hidden="true">i</span>
-      <p>
-        <strong>Demo workspace</strong> Role switching previews permissions; sign-in and
-        server-side access controls are not connected.
+    <div className="flex min-h-11 items-center justify-center gap-2 border-b border-soft bg-accent-wash px-5 py-2 text-xs text-accent-strong max-sm:justify-start max-sm:px-4">
+      <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-accent text-[11px] font-semibold">i</span>
+      <p className="m-0 text-center max-sm:text-left">
+        <strong className="mr-1 font-semibold">Demo workspace</strong>
+        Role switching previews permissions; sign-in and server-side access controls are not connected.
       </p>
     </div>
   );

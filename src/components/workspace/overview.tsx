@@ -20,27 +20,31 @@ export function RoleOverview({
     <>
       <Metrics role={role} person={person} jobs={jobs} counts={counts} />
       {(role === "ceo" || role === "manager") && (
-        <div className="overview-panels">
+        <div className="mt-4 grid grid-cols-[minmax(260px,0.9fr)_minmax(330px,1.1fr)] gap-4 max-[900px]:grid-cols-2 max-sm:mt-3 max-sm:grid-cols-1 max-sm:gap-3">
           <SalesOrdersPanel jobs={jobs} />
           <StagePanel counts={counts} />
           <ActivityPanel activity={activity.slice(0, 3)} />
         </div>
       )}
       {role === "designer" && (
-        <div className="handoff-note">
-          <span className="handoff-icon"><Icon name="arrow" /></span>
-          <p>
-            <strong>Next handoff</strong> Mark a design ready when its artwork is prepared.
-            It will appear in the operator&apos;s print queue.
+        <div className="mt-4 flex items-start gap-3 rounded-lg bg-background p-4 text-sm">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-soft text-accent">
+            <Icon name="arrow" />
+          </span>
+          <p className="m-0">
+            <strong className="mr-1">Next handoff</strong>
+            Mark a design ready when its artwork is prepared. It will appear in the operator&apos;s print queue.
           </p>
         </div>
       )}
       {role === "operator" && (
-        <div className="handoff-note handoff-note--blue">
-          <span className="handoff-icon"><Icon name="check" /></span>
-          <p>
-            <strong>Print-ready work</strong> Only approved jobs appear in this queue.
-            Start a run, then mark it complete when production is finished.
+        <div className="mt-4 flex items-start gap-3 rounded-lg bg-accent-wash p-4 text-sm text-accent-strong">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-accent/30">
+            <Icon name="check" />
+          </span>
+          <p className="m-0">
+            <strong className="mr-1">Print-ready work</strong>
+            Only approved jobs appear in this queue. Start a run, then mark it complete when production is finished.
           </p>
         </div>
       )}
@@ -76,35 +80,38 @@ function SalesOrdersPanel({ jobs }: { jobs: PrintJob[] }) {
   );
 
   return (
-    <section aria-labelledby="sales-orders-heading" className="overview-card sales-orders-card">
-      <div className="overview-card-heading">
+    <section aria-labelledby="sales-orders-heading" className="col-span-full min-h-0 rounded-lg border border-soft bg-surface p-5 max-sm:p-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="sales-orders-heading">Sales and orders</h2>
-          <p>Recorded job value and order mix by print product</p>
+          <h2 className="m-0 text-base font-semibold tracking-tight" id="sales-orders-heading">Sales and orders</h2>
+          <p className="mt-1 text-xs text-muted">Recorded job value and order mix by print product</p>
         </div>
-        <Icon name="activity" size={18} />
+        <Icon className="text-muted" name="activity" size={18} />
       </div>
-      <div className="sales-summary">
-        <div>
-          <span>Recorded order value</span>
-          <strong>{formatCurrency(totalValue)}</strong>
+      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 max-sm:justify-between max-sm:gap-x-4">
+        <div className="grid gap-1">
+          <span className="text-xs text-muted">Recorded order value</span>
+          <strong className="text-xl font-semibold tabular-nums">{formatCurrency(totalValue)}</strong>
         </div>
-        <div>
-          <span>Orders</span>
-          <strong>{jobs.length}</strong>
+        <div className="grid gap-1">
+          <span className="text-xs text-muted">Orders</span>
+          <strong className="text-xl font-semibold tabular-nums">{jobs.length}</strong>
         </div>
-        <div>
-          <span>Completion rate</span>
-          <strong>{completionRate}%</strong>
+        <div className="grid gap-1">
+          <span className="text-xs text-muted">Completion rate</span>
+          <strong className="text-xl font-semibold tabular-nums">
+            {completionRate}%
+          </strong>
         </div>
       </div>
-      <div aria-label="Revenue and order count by print product" className="sales-product-list">
+      <div aria-label="Revenue and order count by print product" className="mt-5 grid gap-3">
         {productRows.map(([product, totals]) => (
-          <div className="sales-product-row" key={product}>
-            <span className="sales-product-name">{product}</span>
-            <span className="sales-product-bar">
+          <div className="grid grid-cols-[minmax(90px,0.6fr)_minmax(100px,2fr)_auto_minmax(55px,0.5fr)] items-center gap-3 text-xs max-sm:grid-cols-[minmax(65px,0.7fr)_minmax(30px,1fr)_auto] max-sm:gap-2" key={product}>
+            <span className="font-semibold">{product}</span>
+            <span className="h-2 overflow-hidden rounded-full bg-accent-wash">
               <span
                 aria-hidden="true"
+                className="block h-full rounded-full bg-accent"
                 style={{
                   width: maximumProductValue
                     ? `${(totals.valueCents / maximumProductValue) * 100}%`
@@ -112,14 +119,14 @@ function SalesOrdersPanel({ jobs }: { jobs: PrintJob[] }) {
                 }}
               />
             </span>
-            <strong>{formatCurrency(totals.valueCents)}</strong>
-            <span className="sales-product-orders">
+            <strong className="tabular-nums">{formatCurrency(totals.valueCents)}</strong>
+            <span className="text-right text-muted max-sm:col-start-3">
               {totals.orders} {totals.orders === 1 ? "order" : "orders"}
             </span>
           </div>
         ))}
       </div>
-      <p className="sales-footnote">
+      <p className="mt-3 text-xs text-muted">
         Order value uses quantity × unit price; taxes and discounts are excluded.
       </p>
     </section>
@@ -170,15 +177,17 @@ function Metrics({
             ];
 
   return (
-    <section aria-label="Workflow summary" className="metrics-grid">
+    <section aria-label="Workflow summary" className="grid grid-cols-4 gap-3 max-sm:grid-cols-2 max-sm:gap-2">
       {metrics.map((metric) => (
-        <article className="metric-card" key={metric.label}>
-          <div className="metric-topline">
+        <article className="min-h-33 rounded-lg border border-soft bg-surface p-4 max-sm:min-h-28 max-sm:p-3" key={metric.label}>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span>{metric.label}</span>
-            <Icon name={metric.icon} size={17} />
+            <Icon className="text-muted" name={metric.icon} size={17} />
           </div>
-          <strong>{metric.value}</strong>
-          <small>{metric.note}</small>
+          <strong className="mt-2 block text-3xl font-medium leading-tight tracking-tight tabular-nums max-sm:text-[26px]">
+            {metric.value}
+          </strong>
+          <span className="mt-1 block text-xs text-muted">{metric.note}</span>
         </article>
       ))}
     </section>
@@ -187,28 +196,28 @@ function Metrics({
 
 function StagePanel({ counts }: { counts: WorkflowCounts }) {
   const stages = [
-    { name: "Awaiting design", count: counts.awaitingDesign, color: "stage-dot--new" },
-    { name: "In design", count: counts.designing, color: "stage-dot--design" },
-    { name: "Needs clarification", count: counts.needsClarification, color: "stage-dot--attention" },
-    { name: "Ready for print", count: counts.readyToPrint, color: "stage-dot--ready" },
-    { name: "Printing", count: counts.printing, color: "stage-dot--printing" },
+    { name: "Awaiting design", count: counts.awaitingDesign, color: "bg-slate-500" },
+    { name: "In design", count: counts.designing, color: "bg-accent" },
+    { name: "Needs clarification", count: counts.needsClarification, color: "bg-amber-700" },
+    { name: "Ready for print", count: counts.readyToPrint, color: "bg-emerald-700" },
+    { name: "Printing", count: counts.printing, color: "bg-slate-600" },
   ];
 
   return (
-    <section className="overview-card">
-      <div className="overview-card-heading">
+    <section className="min-h-66 rounded-lg border border-soft bg-surface p-5 max-sm:min-h-0 max-sm:p-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h2>Work by stage</h2>
-          <p>Current open production jobs</p>
+          <h2 className="m-0 text-base font-semibold tracking-tight">Work by stage</h2>
+          <p className="mt-1 text-sm text-muted">Current open production jobs</p>
         </div>
-        <Icon name="production" size={18} />
+        <Icon className="text-muted" name="production" size={18} />
       </div>
-      <div className="stage-list">
+      <div className="mt-5 grid gap-4 max-sm:gap-3">
         {stages.map((stage) => (
-          <div className="stage-row" key={stage.name}>
-            <span className={`stage-dot ${stage.color}`} />
+          <div className="grid grid-cols-[8px_1fr_auto] items-center gap-3 text-sm text-muted" key={stage.name}>
+            <span className={`size-2 rounded-full ${stage.color}`} />
             <span>{stage.name}</span>
-            <strong>{stage.count}</strong>
+            <strong className="font-semibold tabular-nums text-foreground">{stage.count}</strong>
           </div>
         ))}
       </div>

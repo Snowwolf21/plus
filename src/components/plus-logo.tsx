@@ -1,16 +1,21 @@
 type PlusLogoProps = {
   compact?: boolean;
   inverse?: boolean;
+  markOnly?: boolean;
+  hideDescriptorOnMobile?: boolean;
 };
 
-export function PlusLogo({ compact = false, inverse = false }: PlusLogoProps) {
+export function PlusLogo({
+  compact = false,
+  inverse = false,
+  markOnly = false,
+  hideDescriptorOnMobile = false,
+}: PlusLogoProps) {
   return (
-    <span
-      className={`plus-logo${compact ? " plus-logo--compact" : ""}${inverse ? " plus-logo--inverse" : ""}`}
-    >
+    <span className={`inline-flex items-center gap-2.5 ${inverse ? "text-white" : "text-foreground"}`}>
       <svg
         aria-hidden="true"
-        className="plus-logo__mark"
+        className={`shrink-0 text-accent ${compact ? "size-8" : "size-7"}`}
         fill="none"
         viewBox="0 0 40 40"
       >
@@ -23,8 +28,16 @@ export function PlusLogo({ compact = false, inverse = false }: PlusLogoProps) {
         />
         <circle cx="30" cy="10" r="3" fill="var(--logo-dot)" />
       </svg>
-      <span className="plus-logo__word">Plus</span>
-      {!compact && <span className="plus-logo__descriptor">Print operations</span>}
+      {!markOnly && (
+        <span className={`font-semibold leading-none tracking-[-0.055em] ${compact ? "text-[19px]" : "text-[21px]"}`}>
+          Plus
+        </span>
+      )}
+      {!compact && !markOnly && (
+        <span className={`ml-0.5 border-l border-soft pl-3 text-xs leading-tight ${inverse ? "text-logo-inverse-muted" : "text-muted"} ${hideDescriptorOnMobile ? "max-sm:hidden" : ""}`}>
+          Print operations
+        </span>
+      )}
     </span>
   );
 }

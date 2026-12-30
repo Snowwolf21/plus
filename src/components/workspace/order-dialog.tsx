@@ -1,22 +1,33 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { designers } from "@/lib/demo-data";
 import { formatCurrency } from "@/lib/production";
+import { Button } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/input";
 import { Icon } from "./icon";
 import type { FieldErrors } from "./types";
 
+const fieldClass = "grid min-w-0 gap-1.5 text-sm font-medium text-foreground";
+const fieldErrorClass = "text-sm font-normal text-danger";
+
 export function OrderDialog({
   errors,
+  quantity,
+  unitPrice,
   onFieldBlur,
+  onQuantityChange,
+  onUnitPriceChange,
   onClose,
   onSubmit,
 }: {
   errors: FieldErrors;
+  quantity: string;
+  unitPrice: string;
   onFieldBlur: (field: keyof FieldErrors, value: string) => void;
+  onQuantityChange: (value: string) => void;
+  onUnitPriceChange: (value: string) => void;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  const [quantity, setQuantity] = useState("");
-  const [unitPrice, setUnitPrice] = useState("");
   const hasValidTotal =
     /^\d+$/.test(quantity) &&
     Number(quantity) > 0 &&
@@ -28,7 +39,7 @@ export function OrderDialog({
 
   return (
     <div
-      className="dialog-backdrop"
+      className="fixed inset-0 z-40 grid place-items-center bg-foreground/45 p-6 max-sm:items-end max-sm:p-0"
       onKeyDown={(event) => handleDialogKeyDown(event, onClose)}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -37,23 +48,23 @@ export function OrderDialog({
       <section
         aria-labelledby="order-dialog-title"
         aria-modal="true"
-        className="order-dialog"
+        className="max-h-[90vh] w-full max-w-180 overflow-y-auto rounded-xl bg-surface p-7 shadow-2xl max-sm:max-h-[92vh] max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:px-4 max-sm:py-5"
         role="dialog"
       >
-        <header className="dialog-heading">
+        <header className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 id="order-dialog-title">Create an order</h2>
-            <p>Add the print details and route the task to a designer.</p>
+            <h2 className="m-0 text-xl font-semibold tracking-tight" id="order-dialog-title">Create an order</h2>
+            <p className="mt-1 text-sm text-muted">Add the print details and route the task to a designer.</p>
           </div>
-          <button aria-label="Close order form" className="icon-button" onClick={onClose} type="button">
+          <Button aria-label="Close order form" onClick={onClose} size="icon" type="button" variant="quiet">
             <Icon name="close" />
-          </button>
+          </Button>
         </header>
-        <form className="order-form" noValidate onSubmit={onSubmit}>
-          <div className="form-grid">
-            <label className="form-field form-field--wide">
+        <form className="grid gap-5" noValidate onSubmit={onSubmit}>
+          <div className="grid grid-cols-2 gap-4 max-sm:gap-3">
+            <label className={`${fieldClass} col-span-2`}>
               <span>Customer or business</span>
-              <input
+              <Input
                 aria-describedby={errors.customer ? "customer-error" : undefined}
                 aria-invalid={Boolean(errors.customer)}
                 autoComplete="organization"
@@ -63,11 +74,11 @@ export function OrderDialog({
                 placeholder="For example, Northline Coffee"
                 required
               />
-              {errors.customer && <small className="field-error" id="customer-error">{errors.customer}</small>}
+              {errors.customer && <small className={fieldErrorClass} id="customer-error">{errors.customer}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Email</span>
-              <input
+              <Input
                 aria-describedby={errors.customerEmail ? "customer-email-error" : undefined}
                 aria-invalid={Boolean(errors.customerEmail)}
                 autoComplete="email"
@@ -77,11 +88,11 @@ export function OrderDialog({
                 required
                 type="email"
               />
-              {errors.customerEmail && <small className="field-error" id="customer-email-error">{errors.customerEmail}</small>}
+              {errors.customerEmail && <small className={fieldErrorClass} id="customer-email-error">{errors.customerEmail}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Phone number</span>
-              <input
+              <Input
                 aria-describedby={errors.customerPhone ? "customer-phone-error" : undefined}
                 aria-invalid={Boolean(errors.customerPhone)}
                 autoComplete="tel"
@@ -92,11 +103,11 @@ export function OrderDialog({
                 required
                 type="tel"
               />
-              {errors.customerPhone && <small className="field-error" id="customer-phone-error">{errors.customerPhone}</small>}
+              {errors.customerPhone && <small className={fieldErrorClass} id="customer-phone-error">{errors.customerPhone}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Print product</span>
-              <select
+              <Select
                 aria-describedby={errors.product ? "product-error" : undefined}
                 aria-invalid={Boolean(errors.product)}
                 defaultValue="Flyers"
@@ -105,12 +116,12 @@ export function OrderDialog({
                 required
               >
                 <option>Flyers</option><option>Stickers</option><option>Banners</option>
-              </select>
-              {errors.product && <small className="field-error" id="product-error">{errors.product}</small>}
+              </Select>
+              {errors.product && <small className={fieldErrorClass} id="product-error">{errors.product}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Material</span>
-              <input
+              <Input
                 aria-describedby={errors.material ? "material-error" : undefined}
                 aria-invalid={Boolean(errors.material)}
                 name="material"
@@ -118,14 +129,14 @@ export function OrderDialog({
                 placeholder="Matte 170 gsm"
                 required
               />
-              {errors.material && <small className="field-error" id="material-error">{errors.material}</small>}
+              {errors.material && <small className={fieldErrorClass} id="material-error">{errors.material}</small>}
             </label>
-            <div className="form-field form-field--wide">
+            <div className={`${fieldClass} col-span-2`}>
               <span>Finished size</span>
-              <div className="size-fields">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_72px] items-center gap-2">
                 <label>
                   <span className="sr-only">Width</span>
-                  <input
+                  <Input
                     aria-describedby={errors.width || errors.height || errors.unit ? "size-error" : undefined}
                     aria-invalid={Boolean(errors.width)}
                     aria-label="Width"
@@ -139,7 +150,7 @@ export function OrderDialog({
                 <span aria-hidden="true">×</span>
                 <label>
                   <span className="sr-only">Height</span>
-                  <input
+                  <Input
                     aria-describedby={errors.width || errors.height || errors.unit ? "size-error" : undefined}
                     aria-invalid={Boolean(errors.height)}
                     aria-label="Height"
@@ -152,7 +163,7 @@ export function OrderDialog({
                 </label>
                 <label>
                   <span className="sr-only">Size unit</span>
-                  <select
+                  <Select
                     aria-describedby={errors.width || errors.height || errors.unit ? "size-error" : undefined}
                     aria-invalid={Boolean(errors.unit)}
                     aria-label="Size unit"
@@ -162,44 +173,46 @@ export function OrderDialog({
                     required
                   >
                     <option value="in">in</option><option value="mm">mm</option>
-                  </select>
+                  </Select>
                 </label>
               </div>
               {(errors.width || errors.height || errors.unit) && (
-                <small className="field-error" id="size-error">{errors.width || errors.height || errors.unit}</small>
+                <small className={fieldErrorClass} id="size-error">{errors.width || errors.height || errors.unit}</small>
               )}
             </div>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Quantity</span>
-              <input
+              <Input
                 aria-describedby={errors.quantity ? "quantity-error" : undefined}
                 aria-invalid={Boolean(errors.quantity)}
                 inputMode="numeric"
                 name="quantity"
                 onBlur={(event) => onFieldBlur("quantity", event.currentTarget.value)}
-                onChange={(event) => setQuantity(event.target.value)}
+                onChange={(event) => onQuantityChange(event.target.value)}
                 placeholder="2500"
                 required
+                value={quantity}
               />
-              {errors.quantity && <small className="field-error" id="quantity-error">{errors.quantity}</small>}
+              {errors.quantity && <small className={fieldErrorClass} id="quantity-error">{errors.quantity}</small>}
             </label>
-            <label className="form-field">
-              <span>Price per unit <small>(USD)</small></span>
-              <input
+            <label className={fieldClass}>
+              <span>Price per unit <span className="font-normal text-muted">(USD)</span></span>
+              <Input
                 aria-describedby={errors.unitPrice ? "unit-price-error" : undefined}
                 aria-invalid={Boolean(errors.unitPrice)}
                 inputMode="decimal"
                 name="unitPrice"
                 onBlur={(event) => onFieldBlur("unitPrice", event.currentTarget.value)}
-                onChange={(event) => setUnitPrice(event.target.value)}
+                onChange={(event) => onUnitPriceChange(event.target.value)}
                 placeholder="0.18"
                 required
+                value={unitPrice}
               />
-              {errors.unitPrice && <small className="field-error" id="unit-price-error">{errors.unitPrice}</small>}
+              {errors.unitPrice && <small className={fieldErrorClass} id="unit-price-error">{errors.unitPrice}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Due date</span>
-              <input
+              <Input
                 aria-describedby={errors.dueDate ? "due-date-error" : undefined}
                 aria-invalid={Boolean(errors.dueDate)}
                 name="dueDate"
@@ -207,11 +220,11 @@ export function OrderDialog({
                 required
                 type="date"
               />
-              {errors.dueDate && <small className="field-error" id="due-date-error">{errors.dueDate}</small>}
+              {errors.dueDate && <small className={fieldErrorClass} id="due-date-error">{errors.dueDate}</small>}
             </label>
-            <label className="form-field">
+            <label className={fieldClass}>
               <span>Assign designer</span>
-              <select
+              <Select
                 aria-describedby={errors.designer ? "designer-error" : undefined}
                 aria-invalid={Boolean(errors.designer)}
                 defaultValue={designers[0]}
@@ -220,19 +233,19 @@ export function OrderDialog({
                 required
               >
                 {designers.map((designer) => <option key={designer}>{designer}</option>)}
-              </select>
-              {errors.designer && <small className="field-error" id="designer-error">{errors.designer}</small>}
+              </Select>
+              {errors.designer && <small className={fieldErrorClass} id="designer-error">{errors.designer}</small>}
             </label>
           </div>
-          <div className="form-total">
-            <strong>Line total {lineTotal}</strong>
-            <span>Taxes and discounts are not included.</span>
+          <div className="grid gap-1 rounded-lg bg-background p-4 text-sm">
+            <strong>Line total: {lineTotal}</strong>
+            <span className="text-xs text-muted">Taxes and discounts are not included.</span>
           </div>
-          <footer className="dialog-actions">
-            <button className="button button--quiet" onClick={onClose} type="button">Cancel</button>
-            <button className="button button--primary" type="submit">
+          <footer className="flex justify-end gap-3">
+            <Button onClick={onClose} type="button" variant="quiet">Cancel</Button>
+            <Button type="submit">
               Create order <Icon name="arrow" size={16} />
-            </button>
+            </Button>
           </footer>
         </form>
       </section>

@@ -71,13 +71,16 @@ const iconPaths: Record<IconName, ReactNode> = {
 export function Icon({
   name,
   size = 18,
+  className = "",
 }: {
   name: IconName;
   size?: number;
+  className?: string;
 }) {
   return (
     <svg
       aria-hidden="true"
+      className={className}
       fill="none"
       height={size}
       stroke="currentColor"

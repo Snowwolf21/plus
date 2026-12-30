@@ -1,61 +1,90 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, type FormEvent } from "react";
 import dynamic from "next/dynamic";
-import { demoActivity, demoJobs, demoTeam, designers } from "@/lib/demo-data";
-import {
-  canTransition,
-  jobStatusLabels,
-  orderInputSchema,
-  roleLabels,
-  roles,
-  type JobStatus,
-  type PrintJob,
-  type Role,
-  type WorkspaceSection,
-} from "@/lib/production";
+import { useWorkspaceStore } from "@/store/workspace-store";
+import { useShallow } from "zustand/react/shallow";
 import { DemoNotice, WorkspaceHeader, WorkspaceSidebar } from "./workspace/navigation";
 import { WorkspaceContent } from "./workspace/content";
 import {
-  defaultSectionForRole,
-  nextReference,
   roleInitials,
-  rolePageCopy,
   roleNames,
+  rolePageCopy,
 } from "./workspace/config";
-import type {
-  ActivityItem,
-  FieldErrors,
-  FilterStatus,
-  NavigationItem,
-  TeamMember,
-  WorkflowCounts,
-} from "./workspace/types";
+import type { NavigationItem, WorkflowCounts } from "./workspace/types";
 
 const OrderDialog = dynamic(() =>
   import("./workspace/order-dialog").then((module) => module.OrderDialog),
 );
 
 export function WorkspaceDemo() {
-  const [role, setRole] = useState<Role>("manager");
-  const [selectedDesigner, setSelectedDesigner] = useState(designers[0]);
-  const [section, setSection] = useState<WorkspaceSection>("overview");
-  const [jobs, setJobs] = useState<PrintJob[]>(demoJobs);
-  const [activity, setActivity] = useState<ActivityItem[]>(demoActivity);
-  const [team, setTeam] = useState<TeamMember[]>(demoTeam);
-  const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
-  const [formErrors, setFormErrors] = useState<FieldErrors>({});
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
-  const [notice, setNotice] = useState("");
+  const {
+    role,
+    selectedDesigner,
+    section,
+    jobs,
+    activity,
+    team,
+    isOrderFormOpen,
+    formErrors,
+    orderQuantity,
+    orderUnitPrice,
+    search,
+    filterStatus,
+    notice,
+    previewRole,
+    selectDesigner,
+    selectSection,
+    setSearch,
+    setFilterStatus,
+    setOrderQuantity,
+    setOrderUnitPrice,
+    openOrderForm,
+    closeOrderForm,
+    clearNotice,
+    validateField,
+    createOrder,
+    moveJob,
+    updateTeamRole,
+    toggleTeamMember,
+  } = useWorkspaceStore(useShallow((state) => ({
+    role: state.role,
+    selectedDesigner: state.selectedDesigner,
+    section: state.section,
+    jobs: state.jobs,
+    activity: state.activity,
+    team: state.team,
+    isOrderFormOpen: state.isOrderFormOpen,
+    formErrors: state.formErrors,
+    orderQuantity: state.orderQuantity,
+    orderUnitPrice: state.orderUnitPrice,
+    search: state.search,
+    filterStatus: state.filterStatus,
+    notice: state.notice,
+    previewRole: state.previewRole,
+    selectDesigner: state.selectDesigner,
+    selectSection: state.selectSection,
+    setSearch: state.setSearch,
+    setFilterStatus: state.setFilterStatus,
+    setOrderQuantity: state.setOrderQuantity,
+    setOrderUnitPrice: state.setOrderUnitPrice,
+    openOrderForm: state.openOrderForm,
+    closeOrderForm: state.closeOrderForm,
+    clearNotice: state.clearNotice,
+    validateField: state.validateField,
+    createOrder: state.createOrder,
+    moveJob: state.moveJob,
+    updateTeamRole: state.updateTeamRole,
+    toggleTeamMember: state.toggleTeamMember,
+  })));
   const orderTriggerRef = useRef<HTMLButtonElement>(null);
   const wasOrderFormOpen = useRef(false);
 
   useEffect(() => {
     if (!notice) return;
-    const timeout = window.setTimeout(() => setNotice(""), 4000);
+    const timeout = window.setTimeout(clearNotice, 4000);
     return () => window.clearTimeout(timeout);
-  }, [notice]);
+  }, [clearNotice, notice]);
 
   useEffect(() => {
     if (wasOrderFormOpen.current && !isOrderFormOpen) {
@@ -132,144 +161,9 @@ export function WorkspaceDemo() {
     complete: jobs.filter((job) => job.status === "complete").length,
   };
 
-  function changeRole(value: string) {
-    const parsed = roles.find((candidate) => candidate === value);
-    if (!parsed) return;
-    setRole(parsed);
-    setSection(defaultSectionForRole(parsed));
-    setFilterStatus("all");
-    setSearch("");
-    setNotice(`Previewing the ${roleLabels[parsed].toLowerCase()} workspace.`);
-  }
-
-  function addActivity(message: string) {
-    const now = new Date();
-    const time = new Intl.DateTimeFormat("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(now);
-    setActivity((current) => [
-      { id: `${now.getTime()}`, name: person, message, time: `Today at ${time}` },
-      ...current,
-    ]);
-  }
-
-  function validateField(field: keyof FieldErrors, value: string) {
-    const result = orderInputSchema.shape[field].safeParse(value);
-    const message = result.success ? undefined : result.error.issues[0]?.message;
-    setFormErrors((current) => {
-      const next = { ...current };
-      if (message) next[field] = message;
-      else delete next[field];
-      return next;
-    });
-  }
-
-  function updateTeamRole(id: string, nextRole: Role) {
-    setTeam((current) =>
-      current.map((member) =>
-        member.id === id ? { ...member, role: nextRole } : member,
-      ),
-    );
-    setNotice("Demo team role updated. This does not change real access.");
-  }
-
-  function toggleTeamMember(id: string) {
-    setTeam((current) =>
-      current.map((member) =>
-        member.id === id ? { ...member, active: !member.active } : member,
-      ),
-    );
-    setNotice("Demo team status updated. This does not change real access.");
-  }
-
-  function moveJob(job: PrintJob, next: JobStatus) {
-    if (!canTransition(role, job.status, next)) {
-      setNotice("This role cannot make that change.");
-      return;
-    }
-
-    setJobs((current) =>
-      current.map((item) =>
-        item.taskId === job.taskId ? { ...item, status: next } : item,
-      ),
-    );
-    addActivity(
-      `${next === "complete" ? "completed printing for" : `moved ${job.taskId} to ${jobStatusLabels[next].toLowerCase()} for`} ${job.customer}`,
-    );
-    setNotice(`${job.taskId} moved to ${jobStatusLabels[next].toLowerCase()}.`);
-  }
-
-  function createOrder(event: FormEvent<HTMLFormElement>) {
+  function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const parsed = orderInputSchema.safeParse({
-      customer: formData.get("customer"),
-      customerEmail: formData.get("customerEmail"),
-      customerPhone: formData.get("customerPhone"),
-      product: formData.get("product"),
-      width: formData.get("width"),
-      height: formData.get("height"),
-      unit: formData.get("unit"),
-      material: formData.get("material"),
-      quantity: formData.get("quantity"),
-      unitPrice: formData.get("unitPrice"),
-      dueDate: formData.get("dueDate"),
-      designer: formData.get("designer"),
-    });
-
-    if (!parsed.success) {
-      const errors: FieldErrors = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if (typeof field === "string" && !(field in errors)) {
-          errors[field as keyof FieldErrors] = issue.message;
-        }
-      }
-      setFormErrors(errors);
-      return;
-    }
-
-    const order = parsed.data;
-    const newJob: PrintJob = {
-      taskId: nextReference(
-        "PLS",
-        jobs.map((job) => job.taskId),
-      ),
-      orderId: nextReference(
-        "ORD",
-        jobs.map((job) => job.orderId),
-      ),
-      customer: order.customer,
-      customerEmail: order.customerEmail,
-      customerPhone: order.customerPhone,
-      product: order.product,
-      width: order.width,
-      height: order.height,
-      unit: order.unit,
-      material: order.material,
-      quantity: order.quantity,
-      unitPriceCents: order.unitPrice,
-      dueDate: order.dueDate,
-      designer: order.designer,
-      status: "awaiting_design",
-    };
-
-    setJobs((current) => [newJob, ...current]);
-    addActivity(`created an order for ${newJob.customer}`);
-    setNotice(`${newJob.taskId} created and added to the design queue.`);
-    setFormErrors({});
-    setIsOrderFormOpen(false);
-    setSection("orders");
-    setFilterStatus("all");
-    setSearch("");
-  }
-
-  function selectSection(next: WorkspaceSection) {
-    if (!navItems.some((item) => item.id === next)) return;
-    setSection(next);
-    setFilterStatus("all");
-    setSearch("");
+    createOrder(new FormData(event.currentTarget));
   }
 
   const pageTitle =
@@ -279,28 +173,28 @@ export function WorkspaceDemo() {
         ? "Orders"
         : section === "customers"
           ? "Customers"
-        : section === "activity"
-          ? "System activity"
-          : section === "settings"
-            ? "Team & settings"
-            : role === "designer"
-              ? "Your design queue"
-              : role === "operator"
-                ? "Print queue"
-                : "Production jobs";
+          : section === "activity"
+            ? "System activity"
+            : section === "settings"
+              ? "Team & settings"
+              : role === "designer"
+                ? "Your design queue"
+                : role === "operator"
+                  ? "Print queue"
+                  : "Production jobs";
   const pageDescription =
     section === "overview"
       ? rolePageCopy[role]
       : section === "customers"
         ? "Customer contact details and order totals from recorded work."
-      : section === "activity"
-        ? "Recent handoffs and changes across the print workflow."
-        : section === "settings"
-          ? "Manage who can use the workspace and how their roles are assigned."
-          : `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} in this view.`;
+        : section === "activity"
+          ? "Recent handoffs and changes across the print workflow."
+          : section === "settings"
+            ? "Manage who can use the workspace and how their roles are assigned."
+            : `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} in this view.`;
 
   return (
-    <main className="workspace-shell">
+    <main className="min-h-screen bg-background text-foreground">
       <WorkspaceSidebar
         counts={counts}
         initials={initials}
@@ -310,13 +204,13 @@ export function WorkspaceDemo() {
         role={role}
         section={section}
       />
-      <div className="workspace-main">
+      <div className="ml-[248px] min-h-screen w-[calc(100%_-_248px)] max-[900px]:ml-[72px] max-[900px]:w-[calc(100%_-_72px)] max-sm:ml-0 max-sm:w-full">
         <WorkspaceHeader
           initials={initials}
           navItems={navItems}
-          onDesignerChange={setSelectedDesigner}
+          onDesignerChange={selectDesigner}
           onNavigate={selectSection}
-          onRoleChange={changeRole}
+          onRoleChange={previewRole}
           person={person}
           role={role}
           section={section}
@@ -324,11 +218,14 @@ export function WorkspaceDemo() {
         />
         <DemoNotice />
         {notice && (
-          <p aria-live="polite" className="workspace-toast">
+          <p
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-30 max-w-[min(440px,calc(100vw_-_40px))] rounded-lg border border-line bg-surface px-4 py-3 text-sm text-foreground shadow-xl max-sm:bottom-3 max-sm:right-3"
+          >
             {notice}
           </p>
         )}
-        <div className="workspace-content">
+        <div className="mx-auto w-full max-w-[1500px] px-[clamp(22px,4vw,56px)] py-9 max-sm:px-4 max-sm:py-6">
           <WorkspaceContent
             activity={activity}
             allJobs={jobs}
@@ -337,10 +234,7 @@ export function WorkspaceDemo() {
             onFilterStatusChange={setFilterStatus}
             onMoveJob={moveJob}
             orderButtonRef={orderTriggerRef}
-            onOpenOrder={() => {
-              setFormErrors({});
-              setIsOrderFormOpen(true);
-            }}
+            onOpenOrder={openOrderForm}
             onSearchChange={setSearch}
             onTeamRoleChange={updateTeamRole}
             onToggleTeamMember={toggleTeamMember}
@@ -353,7 +247,7 @@ export function WorkspaceDemo() {
             team={team}
             visibleJobs={visibleJobs}
           />
-          <footer className="workspace-footer">
+          <footer className="mt-10 flex justify-between gap-4 border-t border-soft pt-5 text-xs text-muted max-sm:text-[11px]">
             <span>Plus print operations</span>
             <span>Workflow preview data</span>
           </footer>
@@ -362,9 +256,13 @@ export function WorkspaceDemo() {
       {isOrderFormOpen && (
         <OrderDialog
           errors={formErrors}
+          onQuantityChange={setOrderQuantity}
+          onUnitPriceChange={setOrderUnitPrice}
+          quantity={orderQuantity}
+          unitPrice={orderUnitPrice}
           onFieldBlur={validateField}
-          onClose={() => setIsOrderFormOpen(false)}
-          onSubmit={createOrder}
+          onClose={closeOrderForm}
+          onSubmit={submitOrder}
         />
       )}
     </main>
