@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { PlusLogo } from "@/components/plus-logo";
-import { designers } from "@/lib/demo-data";
 import { roleLabels, roles, type Role } from "@/lib/production";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { Icon } from "./icon";
 import { sectionLabels } from "./config";
-import type { NavigationItem, WorkflowCounts } from "./types";
+import type { NavigationItem, TeamMember, WorkflowCounts } from "./types";
 
 type WorkspaceNavigationProps = {
   role: Role;
   person: string;
   initials: string;
-  selectedDesigner: string;
+  selectedDesignerId: string;
+  selectedOperatorId: string;
+  team: TeamMember[];
   section: NavigationItem["id"];
   navItems: NavigationItem[];
   counts: WorkflowCounts;
   onRoleChange: (role: string) => void;
-  onDesignerChange: (designer: string) => void;
+  onDesignerChange: (designerId: string) => void;
+  onOperatorChange: (operatorId: string) => void;
   onNavigate: (section: NavigationItem["id"]) => void;
 };
 
@@ -56,11 +58,15 @@ export function WorkspaceSidebar({
           >
             <Icon name={item.icon} />
             <span className="max-[900px]:hidden">{item.label}</span>
-            {item.id === "production" && role === "operator" && counts.readyToPrint > 0 && (
+            {item.badge ? (
+              <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white max-[900px]:absolute max-[900px]:-right-1 max-[900px]:-top-1">
+                {item.badge}
+              </span>
+            ) : item.id === "production" && role === "operator" && counts.readyToPrint > 0 ? (
               <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white max-[900px]:absolute max-[900px]:-right-1 max-[900px]:-top-1">
                 {counts.readyToPrint}
               </span>
-            )}
+            ) : null}
           </Button>
         ))}
       </nav>
@@ -88,22 +94,28 @@ export function WorkspaceHeader({
   role,
   person,
   initials,
-  selectedDesigner,
+  selectedDesignerId,
+  selectedOperatorId,
+  team,
   section,
   navItems,
   onRoleChange,
   onDesignerChange,
+  onOperatorChange,
   onNavigate,
 }: Pick<
   WorkspaceNavigationProps,
   | "role"
   | "person"
   | "initials"
-  | "selectedDesigner"
+  | "selectedDesignerId"
+  | "selectedOperatorId"
+  | "team"
   | "section"
   | "navItems"
   | "onRoleChange"
   | "onDesignerChange"
+  | "onOperatorChange"
   | "onNavigate"
 >) {
   return (
@@ -137,9 +149,26 @@ export function WorkspaceHeader({
                 aria-label="Preview designer account"
                 className="min-h-8 w-auto border-0 bg-transparent px-1 text-xs font-semibold focus-visible:outline-offset-0"
                 onChange={(event) => onDesignerChange(event.target.value)}
-                value={selectedDesigner}
+                value={selectedDesignerId}
               >
-                {designers.map((designer) => <option key={designer}>{designer}</option>)}
+                {team.filter((member) => member.role === "designer" && member.active).map((designer) => (
+                  <option key={designer.id} value={designer.id}>{designer.name}</option>
+                ))}
+              </Select>
+            </label>
+          )}
+          {role === "operator" && (
+            <label className="flex min-h-10 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-3 text-xs max-sm:min-h-9 max-sm:gap-1 max-sm:px-2">
+              <span className="text-muted max-[420px]:hidden">Operator</span>
+              <Select
+                aria-label="Preview operator account"
+                className="min-h-8 w-auto border-0 bg-transparent px-1 text-xs font-semibold focus-visible:outline-offset-0"
+                onChange={(event) => onOperatorChange(event.target.value)}
+                value={selectedOperatorId}
+              >
+                {team.filter((member) => member.role === "operator" && member.active).map((operator) => (
+                  <option key={operator.id} value={operator.id}>{operator.name}</option>
+                ))}
               </Select>
             </label>
           )}
@@ -161,6 +190,11 @@ export function WorkspaceHeader({
           >
             <Icon name={item.icon} size={15} />
             {item.label}
+            {item.badge ? (
+              <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
+                {item.badge}
+              </span>
+            ) : null}
           </Button>
         ))}
       </nav>

@@ -1,4 +1,4 @@
-import type { PrintJob } from "@/lib/production";
+import type { PrintJob, TeamMember } from "@/lib/production";
 
 export const demoJobs: PrintJob[] = [
   {
@@ -15,7 +15,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 2500,
     unitPriceCents: 18,
     dueDate: "2026-12-28",
-    designer: "Maya Chen",
+    designerId: "member-3",
+    operatorId: null,
     status: "in_design",
   },
   {
@@ -32,7 +33,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 500,
     unitPriceCents: 42,
     dueDate: "2026-12-29",
-    designer: "Maya Chen",
+    designerId: "member-3",
+    operatorId: null,
     status: "awaiting_design",
   },
   {
@@ -49,7 +51,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 12,
     unitPriceCents: 2850,
     dueDate: "2026-12-27",
-    designer: "Alex Rivera",
+    designerId: "member-4",
+    operatorId: "member-5",
     status: "ready_for_print",
   },
   {
@@ -66,7 +69,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 1000,
     unitPriceCents: 12,
     dueDate: "2026-12-27",
-    designer: "Maya Chen",
+    designerId: "member-3",
+    operatorId: "member-5",
     status: "printing",
   },
   {
@@ -83,7 +87,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 750,
     unitPriceCents: 35,
     dueDate: "2026-12-26",
-    designer: "Alex Rivera",
+    designerId: "member-4",
+    operatorId: "member-6",
     status: "complete",
   },
   {
@@ -100,7 +105,8 @@ export const demoJobs: PrintJob[] = [
     quantity: 300,
     unitPriceCents: 16,
     dueDate: "2026-12-30",
-    designer: "Maya Chen",
+    designerId: "member-3",
+    operatorId: null,
     status: "needs_clarification",
   },
 ];
@@ -126,12 +132,11 @@ export const demoActivity = [
   },
 ];
 
-export const designers = ["Maya Chen", "Alex Rivera"];
-
 export const demoTeam = [
   { id: "member-1", name: "Jordan Lee", email: "jordan@plus.example", role: "ceo" as const, active: true },
   { id: "member-2", name: "Casey Moore", email: "casey@plus.example", role: "manager" as const, active: true },
   { id: "member-3", name: "Maya Chen", email: "maya@plus.example", role: "designer" as const, active: true },
   { id: "member-4", name: "Alex Rivera", email: "alex@plus.example", role: "designer" as const, active: true },
   { id: "member-5", name: "Sam Patel", email: "sam@plus.example", role: "operator" as const, active: true },
-];
+  { id: "member-6", name: "Taylor Brooks", email: "taylor@plus.example", role: "operator" as const, active: true },
+] satisfies TeamMember[];

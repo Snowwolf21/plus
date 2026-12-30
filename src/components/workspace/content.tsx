@@ -14,7 +14,16 @@ import { Icon } from "./icon";
 import { JobList } from "./job-list";
 import { RoleOverview } from "./overview";
 import { CustomerView } from "./customer-view";
-import type { ActivityItem, FilterStatus, TeamMember, WorkflowCounts } from "./types";
+import { TeamWorkloadView } from "./team-workload-view";
+import type {
+  ActivityItem,
+  FilterStatus,
+  JobWorkEvent,
+  TeamAdminEvent,
+  TeamChangeRequest,
+  TeamMember,
+  WorkflowCounts,
+} from "./types";
 
 const ActivityView = dynamic(() =>
   import("./activity-view").then((module) => module.ActivityView),
@@ -33,16 +42,25 @@ export function WorkspaceContent({
   allJobs,
   counts,
   activity,
+  jobEvents,
   team,
+  teamChangeRequests,
+  teamAdminEvents,
   search,
   filterStatus,
+  selectedWorkloadMemberId,
+  currentMemberId,
   onSearchChange,
   onFilterStatusChange,
   onOpenOrder,
   orderButtonRef,
   onMoveJob,
+  onAssignJobMember,
+  onSelectWorkloadMember,
   onTeamRoleChange,
   onToggleTeamMember,
+  onApproveTeamChange,
+  onRejectTeamChange,
 }: {
   role: Role;
   person: string;
@@ -53,20 +71,40 @@ export function WorkspaceContent({
   allJobs: PrintJob[];
   counts: WorkflowCounts;
   activity: ActivityItem[];
+  jobEvents: JobWorkEvent[];
   team: TeamMember[];
+  teamChangeRequests: TeamChangeRequest[];
+  teamAdminEvents: TeamAdminEvent[];
   search: string;
   filterStatus: FilterStatus;
+  selectedWorkloadMemberId: string | null;
+  currentMemberId: string;
   onSearchChange: (value: string) => void;
   onFilterStatusChange: (value: FilterStatus) => void;
   onOpenOrder: () => void;
   orderButtonRef: RefObject<HTMLButtonElement | null>;
   onMoveJob: (job: PrintJob, next: JobStatus) => void;
+  onAssignJobMember: (
+    jobId: string,
+    kind: "designer" | "operator",
+    memberId: string | null,
+  ) => void;
+  onSelectWorkloadMember: (memberId: string | null) => void;
   onTeamRoleChange: (id: string, role: Role) => void;
   onToggleTeamMember: (id: string) => void;
+  onApproveTeamChange: (requestId: string, reason?: string) => void;
+  onRejectTeamChange: (requestId: string, reason?: string) => void;
 }) {
   const canManageOrders = role === "ceo" || role === "manager";
+  const selectedWorkloadMember = team.find(
+    (member) => member.id === selectedWorkloadMemberId,
+  );
   const jobHeading =
-    section === "overview"
+    section === "workload"
+      ? selectedWorkloadMember
+        ? `Jobs assigned to ${selectedWorkloadMember.name}`
+        : "All team jobs"
+      : section === "overview"
       ? role === "designer"
         ? "Assigned to you"
         : role === "operator"
@@ -95,10 +133,16 @@ export function WorkspaceContent({
         )}
       </div>
 
-      {section === "settings" && role === "ceo" ? (
+      {section === "settings" && canManageOrders ? (
         <TeamAdminView
+          auditEvents={teamAdminEvents}
+          currentMemberId={currentMemberId}
+          currentRole={role}
+          onApproveRequest={onApproveTeamChange}
+          onRejectRequest={onRejectTeamChange}
           onRoleChange={onTeamRoleChange}
           onToggleActive={onToggleTeamMember}
+          requests={teamChangeRequests}
           team={team}
         />
       ) : section === "activity" && role === "ceo" ? (
@@ -112,8 +156,17 @@ export function WorkspaceContent({
               activity={activity}
               counts={counts}
               jobs={allJobs}
-              person={person}
+              personId={currentMemberId}
               role={role}
+            />
+          )}
+          {section === "workload" && canManageOrders && (
+            <TeamWorkloadView
+              jobs={allJobs}
+              jobEvents={jobEvents}
+              onSelectMember={onSelectWorkloadMember}
+              selectedMemberId={selectedWorkloadMemberId}
+              team={team}
             />
           )}
           <section aria-labelledby="jobs-heading" className="mt-4 overflow-hidden rounded-lg border border-soft bg-surface max-sm:mt-3">
@@ -156,7 +209,14 @@ export function WorkspaceContent({
                 </label>
               </div>
             </div>
-            <JobList jobs={visibleJobs} onMove={onMoveJob} role={role} />
+            <JobList
+              jobs={visibleJobs}
+              onAssignMember={onAssignJobMember}
+              onMove={onMoveJob}
+              jobEvents={jobEvents}
+              role={role}
+              team={team}
+            />
           </section>
         </>
       )}

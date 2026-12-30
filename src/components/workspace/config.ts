@@ -26,6 +26,7 @@ export const sectionLabels: Record<WorkspaceSection, string> = {
   orders: "Orders",
   customers: "Customers",
   production: "Production",
+  workload: "Team workload",
   activity: "Activity",
   settings: "Team & settings",
 };

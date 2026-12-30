@@ -5,20 +5,20 @@ import type { ActivityItem, WorkflowCounts } from "./types";
 
 export function RoleOverview({
   role,
-  person,
+  personId,
   jobs,
   counts,
   activity,
 }: {
   role: Role;
-  person: string;
+  personId: string;
   jobs: PrintJob[];
   counts: WorkflowCounts;
   activity: ActivityItem[];
 }) {
   return (
     <>
-      <Metrics role={role} person={person} jobs={jobs} counts={counts} />
+      <Metrics role={role} personId={personId} jobs={jobs} counts={counts} />
       {(role === "ceo" || role === "manager") && (
         <div className="mt-4 grid grid-cols-[minmax(260px,0.9fr)_minmax(330px,1.1fr)] gap-4 max-[900px]:grid-cols-2 max-sm:mt-3 max-sm:grid-cols-1 max-sm:gap-3">
           <SalesOrdersPanel jobs={jobs} />
@@ -135,17 +135,17 @@ function SalesOrdersPanel({ jobs }: { jobs: PrintJob[] }) {
 
 function Metrics({
   role,
-  person,
+  personId,
   jobs,
   counts,
 }: {
   role: Role;
-  person: string;
+  personId: string;
   jobs: PrintJob[];
   counts: WorkflowCounts;
 }) {
   const assigned = jobs.filter(
-    (job) => job.designer === person && job.status !== "complete",
+    (job) => job.designerId === personId && job.status !== "complete",
   );
   const metrics =
     role === "ceo"

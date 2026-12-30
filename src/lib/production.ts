@@ -4,6 +4,14 @@ export const roles = ["ceo", "manager", "designer", "operator"] as const;
 export const roleSchema = z.enum(roles);
 export type Role = z.infer<typeof roleSchema>;
 
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  active: boolean;
+};
+
 export const roleLabels: Record<Role, string> = {
   ceo: "CEO",
   manager: "Manager",
@@ -46,7 +54,8 @@ export const jobSchema = z.object({
   quantity: z.number().int().positive(),
   unitPriceCents: z.number().int().nonnegative(),
   dueDate: z.string().min(1),
-  designer: z.string().min(1),
+  designerId: z.string().min(1),
+  operatorId: z.string().min(1).nullable(),
   status: jobStatusSchema,
 });
 
@@ -82,7 +91,7 @@ export const orderInputSchema = z.object({
   dueDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid due date."),
-  designer: z.string().min(1, "Choose a designer."),
+  designerId: z.string().min(1, "Choose a designer."),
 });
 
 export type NewOrderInput = z.infer<typeof orderInputSchema>;
@@ -92,6 +101,7 @@ export type WorkspaceSection =
   | "orders"
   | "customers"
   | "production"
+  | "workload"
   | "activity"
   | "settings";
 

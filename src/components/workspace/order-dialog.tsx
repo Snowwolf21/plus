@@ -1,6 +1,5 @@
 import type { FormEvent, KeyboardEvent } from "react";
-import { designers } from "@/lib/demo-data";
-import { formatCurrency } from "@/lib/production";
+import { formatCurrency, type TeamMember } from "@/lib/production";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Icon } from "./icon";
@@ -13,6 +12,7 @@ export function OrderDialog({
   errors,
   quantity,
   unitPrice,
+  team,
   onFieldBlur,
   onQuantityChange,
   onUnitPriceChange,
@@ -22,12 +22,16 @@ export function OrderDialog({
   errors: FieldErrors;
   quantity: string;
   unitPrice: string;
+  team: TeamMember[];
   onFieldBlur: (field: keyof FieldErrors, value: string) => void;
   onQuantityChange: (value: string) => void;
   onUnitPriceChange: (value: string) => void;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const designers = team.filter(
+    (member) => member.role === "designer" && member.active,
+  );
   const hasValidTotal =
     /^\d+$/.test(quantity) &&
     Number(quantity) > 0 &&
@@ -225,16 +229,18 @@ export function OrderDialog({
             <label className={fieldClass}>
               <span>Assign designer</span>
               <Select
-                aria-describedby={errors.designer ? "designer-error" : undefined}
-                aria-invalid={Boolean(errors.designer)}
-                defaultValue={designers[0]}
-                name="designer"
-                onBlur={(event) => onFieldBlur("designer", event.currentTarget.value)}
+                aria-describedby={errors.designerId ? "designer-error" : undefined}
+                aria-invalid={Boolean(errors.designerId)}
+                defaultValue={designers[0]?.id ?? ""}
+                name="designerId"
+                onBlur={(event) => onFieldBlur("designerId", event.currentTarget.value)}
                 required
               >
-                {designers.map((designer) => <option key={designer}>{designer}</option>)}
+                {designers.map((designer) => (
+                  <option key={designer.id} value={designer.id}>{designer.name}</option>
+                ))}
               </Select>
-              {errors.designer && <small className={fieldErrorClass} id="designer-error">{errors.designer}</small>}
+              {errors.designerId && <small className={fieldErrorClass} id="designer-error">{errors.designerId}</small>}
             </label>
           </div>
           <div className="grid gap-1 rounded-lg bg-background p-4 text-sm">

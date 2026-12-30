@@ -5,8 +5,10 @@ import {
   type JobStatus,
   type PrintJob,
   type Role,
+  type TeamMember,
 } from "@/lib/production";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -17,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { formatDueDate } from "./config";
 import { Icon } from "./icon";
+import type { JobWorkEvent } from "./types";
 
 const statusStyles: Record<JobStatus, string> = {
   awaiting_design: "bg-slate-100 text-slate-700",
@@ -30,11 +33,21 @@ const statusStyles: Record<JobStatus, string> = {
 export function JobList({
   jobs,
   role,
+  team,
+  jobEvents,
   onMove,
+  onAssignMember,
 }: {
   jobs: PrintJob[];
   role: Role;
+  team: TeamMember[];
+  jobEvents: JobWorkEvent[];
   onMove: (job: PrintJob, next: JobStatus) => void;
+  onAssignMember: (
+    jobId: string,
+    kind: "designer" | "operator",
+    memberId: string | null,
+  ) => void;
 }) {
   if (jobs.length === 0) {
     return (
@@ -55,20 +68,29 @@ export function JobList({
       <Table aria-label="Print jobs" className="min-w-300 max-sm:block max-sm:min-w-0">
         <TableHead className="max-sm:hidden">
           <TableRow className="bg-background">
-            <TableHeader scope="col" className="w-[16%]">Task</TableHeader>
-            <TableHeader scope="col" className="w-[14%]">Customer</TableHeader>
-            <TableHeader scope="col" className="w-[8%]">Due date</TableHeader>
-            <TableHeader scope="col" className="w-[8%]">Quantity</TableHeader>
-            <TableHeader scope="col" className="w-[9%]">Unit price</TableHeader>
-            <TableHeader scope="col" className="w-[10%]">Total Price</TableHeader>
-            <TableHeader scope="col" className="w-[12%]">Assigned</TableHeader>
-            <TableHeader scope="col" className="w-[13%]">Status</TableHeader>
-            <TableHeader scope="col" className="w-[9%]">Next action</TableHeader>
+            <TableHeader scope="col" className="w-[15%]">Task</TableHeader>
+            <TableHeader scope="col" className="w-[13%]">Customer</TableHeader>
+            <TableHeader scope="col" className="w-[7%]">Due date</TableHeader>
+            <TableHeader scope="col" className="w-[7%]">Quantity</TableHeader>
+            <TableHeader scope="col" className="w-[8%]">Unit price</TableHeader>
+            <TableHeader scope="col" className="w-[9%]">Total Price</TableHeader>
+            <TableHeader scope="col" className="w-[12%]">Designer</TableHeader>
+            <TableHeader scope="col" className="w-[12%]">Operator</TableHeader>
+            <TableHeader scope="col" className="w-[9%]">Status</TableHeader>
+            <TableHeader scope="col" className="w-[8%]">Next action</TableHeader>
           </TableRow>
         </TableHead>
         <TableBody className="max-sm:grid max-sm:gap-3 max-sm:p-3">
           {jobs.map((job) => (
-            <JobRow job={job} key={job.taskId} onMove={onMove} role={role} />
+            <JobRow
+              job={job}
+              key={job.taskId}
+              onAssignMember={onAssignMember}
+              onMove={onMove}
+              role={role}
+              team={team}
+              jobEvents={jobEvents}
+            />
           ))}
         </TableBody>
       </Table>
@@ -79,11 +101,21 @@ export function JobList({
 function JobRow({
   job,
   role,
+  team,
+  jobEvents,
   onMove,
+  onAssignMember,
 }: {
   job: PrintJob;
   role: Role;
+  team: TeamMember[];
+  jobEvents: JobWorkEvent[];
   onMove: (job: PrintJob, next: JobStatus) => void;
+  onAssignMember: (
+    jobId: string,
+    kind: "designer" | "operator",
+    memberId: string | null,
+  ) => void;
 }) {
   const actions: { label: string; next: JobStatus; secondary?: boolean }[] = [];
 
@@ -101,6 +133,28 @@ function JobRow({
       actions.push({ label: "Mark complete", next: "complete" });
     }
   }
+
+  const canManageAssignments = role === "ceo" || role === "manager";
+  const designers = team.filter((member) => member.role === "designer");
+  const operators = team.filter((member) => member.role === "operator");
+  const designer = team.find((member) => member.id === job.designerId);
+  const operator = team.find((member) => member.id === job.operatorId);
+  const latestDesignerAssignment = jobEvents.find(
+    (event) =>
+      event.kind === "assignment" &&
+      event.assignment === "designer" &&
+      event.jobId === job.taskId,
+  );
+  const latestOperatorAssignment = jobEvents.find(
+    (event) =>
+      event.kind === "assignment" &&
+      event.assignment === "operator" &&
+      event.jobId === job.taskId,
+  );
+  const designerLockedByCeo =
+    role === "manager" && latestDesignerAssignment?.actorRole === "ceo";
+  const operatorLockedByCeo =
+    role === "manager" && latestOperatorAssignment?.actorRole === "ceo";
 
   return (
     <TableRow className="align-middle max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-lg max-sm:border max-sm:border-soft max-sm:bg-surface max-sm:p-4">
@@ -138,10 +192,63 @@ function JobRow({
           <strong>{formatCurrency(job.unitPriceCents * job.quantity)}</strong>
         </div>
       </TableCell>
-      <TableCell className="max-sm:col-span-2 max-sm:row-start-4 max-sm:p-0">
-        <div className="grid gap-1">
-          <span className="hidden text-xs text-muted max-sm:block">Assigned to</span>
-          <span>{job.designer}</span>
+      <TableCell className="min-w-0 max-sm:col-start-1 max-sm:row-start-4 max-sm:p-0">
+        <div className="grid min-w-0 gap-1">
+          <span className="hidden text-xs text-muted max-sm:block">Designer</span>
+          {canManageAssignments ? (
+            <Select
+              aria-label={`Assign designer for ${job.taskId}`}
+              className="min-w-0 px-2 text-xs max-sm:max-w-40"
+              disabled={designerLockedByCeo}
+              onChange={(event) =>
+                onAssignMember(job.taskId, "designer", event.target.value)
+              }
+              value={job.designerId}
+            >
+              {designers.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}{member.active ? "" : " (inactive)"}
+                </option>
+              ))}
+            </Select>
+          ) : (
+            <span>{designer?.name ?? "Unassigned"}</span>
+          )}
+          {designerLockedByCeo && (
+            <span className="text-xs text-muted">CEO decision</span>
+          )}
+        </div>
+      </TableCell>
+      <TableCell className="min-w-0 max-sm:col-start-2 max-sm:row-start-4 max-sm:p-0">
+        <div className="grid min-w-0 gap-1">
+          <span className="hidden text-xs text-muted max-sm:block">Operator</span>
+          {canManageAssignments ? (
+            <Select
+              aria-label={`Assign operator for ${job.taskId}`}
+              className="min-w-0 px-2 text-xs max-sm:max-w-40"
+              disabled={operatorLockedByCeo}
+              onChange={(event) =>
+                onAssignMember(
+                  job.taskId,
+                  "operator",
+                  event.target.value || null,
+                )
+              }
+              value={job.operatorId ?? ""}
+            >
+              <option value="">Unassigned</option>
+              {operators.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}{member.active ? "" : " (inactive)"}
+                </option>
+              ))}
+            </Select>
+          ) : (
+            <span>{operator?.name ?? "Unassigned"}</span>
+          )}
+          {operatorLockedByCeo && (
+            <span className="text-xs text-muted">CEO decision</span>
+          )}
         </div>
       </TableCell>
       <TableCell className="max-sm:col-span-2 max-sm:row-start-5 max-sm:p-0">
