@@ -1,14 +1,14 @@
-import { Hero } from "@/components/marketing/hero";
-import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
-import { WorkflowStages } from "@/components/marketing/workflow-stages";
+import type { Metadata, Viewport } from "next";
+import { HomeScreen } from "@/components/marketing/home-screen";
+
+export const metadata: Metadata = {
+  title: { absolute: "Plus Print & Branding Solution" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#8a02c4",
+};
 
 export default function Home() {
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-360 px-6 max-sm:px-4">
-      <SiteHeader />
-      <Hero />
-      <WorkflowStages />
-      <SiteFooter />
-    </main>
-  );
+  return <HomeScreen />;
 }

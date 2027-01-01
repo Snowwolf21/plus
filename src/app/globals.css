@@ -16,6 +16,8 @@
   --logo-mark: #ffffff;
   --logo-dot: #9ec3ff;
   --logo-inverse-muted: #d6e2f0;
+  --brand-purple: #8a02c4;
+  --brand-yellow: #fff226;
   --font-ui: "IBM Plex Sans", Arial, sans-serif;
   --font-code: "IBM Plex Mono", monospace;
 }
@@ -34,6 +36,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-logo-inverse-muted: var(--logo-inverse-muted);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-yellow: var(--brand-yellow);
   --font-sans: var(--font-ui);
   --font-mono: var(--font-code);
 }

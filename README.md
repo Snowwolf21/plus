@@ -81,7 +81,7 @@ src/
   components/
     ui/           generic building blocks (Button, Panel, Field, Dialog, Table, Avatar)
     auth/         sign-in and sign-up
-    marketing/    landing page
+    marketing/    home page
     workspace/    the signed-in app, one folder per feature
       navigation/ overview/ jobs/ orders/ team/ workload/ activity/ customers/
   store/          workspace state and actions

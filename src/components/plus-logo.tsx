@@ -2,14 +2,12 @@ type PlusLogoProps = {
   compact?: boolean;
   inverse?: boolean;
   markOnly?: boolean;
-  hideDescriptorOnMobile?: boolean;
 };
 
 export function PlusLogo({
   compact = false,
   inverse = false,
   markOnly = false,
-  hideDescriptorOnMobile = false,
 }: PlusLogoProps) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${inverse ? "text-white" : "text-foreground"}`}>
@@ -34,7 +32,7 @@ export function PlusLogo({
         </span>
       )}
       {!compact && !markOnly && (
-        <span className={`ml-0.5 border-l border-soft pl-3 text-xs leading-tight ${inverse ? "text-logo-inverse-muted" : "text-muted"} ${hideDescriptorOnMobile ? "max-sm:hidden" : ""}`}>
+        <span className={`ml-0.5 border-l border-soft pl-3 text-xs leading-tight ${inverse ? "text-logo-inverse-muted" : "text-muted"}`}>
           Print operations
         </span>
       )}
