@@ -70,6 +70,82 @@
   }
 }
 
+/* The purple and yellow brand, used by the sign-in pages. Unlayered so it beats utilities. */
+.brand-theme {
+  --bg: var(--brand-purple);
+  --text: var(--brand-yellow);
+  --text-muted: #ffffff;
+  --accent: var(--brand-yellow);
+  --accent-wash: #70029f;
+  --line-soft: #b45ad8;
+  --success: #5dff9a;
+
+  ::selection {
+    background: var(--brand-yellow);
+    color: var(--brand-purple);
+  }
+
+  input {
+    background: #ffffff;
+    color: #2e0042;
+  }
+
+  input::placeholder {
+    color: #6b4a78;
+  }
+
+  input:focus-visible {
+    outline: 3px solid var(--brand-yellow);
+    outline-offset: 2px;
+  }
+
+  /* The show/hide password button sits on the white field. */
+  input ~ button {
+    color: var(--brand-purple);
+  }
+
+  input ~ button:hover {
+    background: #f3e1fb;
+    color: var(--brand-purple);
+  }
+
+  input ~ button:focus-visible {
+    outline-color: var(--brand-purple);
+    outline-offset: -3px;
+  }
+
+  button[type="submit"] {
+    min-height: 3.75rem;
+    background: var(--brand-yellow);
+    color: var(--brand-purple);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  button[type="submit"]:hover {
+    background: #ffffff;
+  }
+
+  a.text-accent {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  form > span {
+    justify-self: center;
+  }
+
+  /* Red cannot be read on purple, so errors sit on a white patch. */
+  .text-danger:not(:empty) {
+    justify-self: start;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 2px 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

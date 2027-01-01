@@ -49,7 +49,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthLayout artwork="sign-in">
+    <AuthLayout showBack>
       <AuthHeading
         description="Use the email and password for your account."
         title="Sign in to your workspace"

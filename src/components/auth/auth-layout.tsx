@@ -1,50 +1,46 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PlusLogo } from "@/components/plus-logo";
+import { brandFont } from "@/components/brand-font";
 import { Icon } from "@/components/workspace/icon";
-import { AuthArtwork } from "./auth-artwork";
 
 export function AuthLayout({
   children,
-  artwork,
+  showBack = false,
 }: {
   children: ReactNode;
-  artwork?: "sign-in" | "sign-up";
+  showBack?: boolean;
 }) {
   return (
-    <main className={`mx-auto flex min-h-screen w-full items-center ${
-      artwork
-        ? "max-w-360 px-4 py-8 lg:gap-12 lg:px-8"
-        : "max-w-sm px-4 py-12"
-    }`}>
-      <div className={`flex w-full justify-center ${artwork ? "flex-1 lg:py-12" : ""}`}>
-        <div className="grid w-full max-w-sm content-center gap-8">
-          <div className="flex items-center gap-3">
-            {artwork && (
+    <div className={`brand-theme ${brandFont.className} min-h-dvh bg-background text-foreground`}>
+      <main className="mx-auto flex min-h-dvh w-full max-w-sm items-center px-4 py-12">
+        <div className="grid w-full content-center gap-8">
+          <div className="relative flex justify-center">
+            {showBack && (
               <Link
                 aria-label="Back to home page"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-accent-wash active:bg-accent-wash"
+                className="absolute left-0 top-0 inline-flex size-11 items-center justify-center rounded-md text-foreground hover:bg-accent-wash active:bg-accent-wash"
                 href="/"
               >
-                <Icon className="rotate-180" name="arrow" size={20} />
+                <Icon className="rotate-180" name="arrow" size={24} />
               </Link>
             )}
-            <Link aria-label="Plus home" className="inline-flex min-h-11 w-fit items-center rounded-md" href="/">
-              <PlusLogo />
+            <Link aria-label="Plus Print home" className="grid justify-items-center rounded-md" href="/">
+              <Image alt="" className="h-auto w-40" height={820} preload sizes="160px" src="/brand/logo.webp" width={1024} />
+              <span className="text-sm leading-tight">&amp; Branding Solution</span>
             </Link>
           </div>
           {children}
         </div>
-      </div>
-      {artwork && <AuthArtwork kind={artwork} />}
-    </main>
+      </main>
+    </div>
   );
 }
 
 export function AuthHeading({ title, description }: { title: string; description: string }) {
   return (
-    <div>
-      <h1 className="m-0 text-2xl font-medium tracking-tight">{title}</h1>
+    <div className="text-center">
+      <h1 className="m-0 text-2xl font-bold tracking-tight">{title}</h1>
       <p className="mt-2 text-sm text-muted">{description}</p>
     </div>
   );
