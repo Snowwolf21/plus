@@ -1,3 +1,4 @@
+import { motion, MotionConfig } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,30 +8,49 @@ import { Icon } from "@/components/workspace/icon";
 export function AuthLayout({
   children,
   showBack = false,
+  enterFrom,
 }: {
   children: ReactNode;
   showBack?: boolean;
+  enterFrom?: "left" | "right";
 }) {
+  const offset = enterFrom === "left" ? -64 : enterFrom === "right" ? 64 : 0;
+
   return (
     <div className={`brand-theme ${brandFont.className} min-h-dvh bg-background text-foreground`}>
-      <main className="mx-auto flex min-h-dvh w-full max-w-sm items-center px-4 py-12">
+      {/* overflow-x-clip: the sliding form must not add a sideways scrollbar. */}
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg items-center overflow-x-clip px-4 py-12">
         <div className="grid w-full content-center gap-8">
           <div className="relative flex justify-center">
             {showBack && (
               <Link
                 aria-label="Back to home page"
-                className="absolute left-0 top-0 inline-flex size-11 items-center justify-center rounded-md text-foreground hover:bg-accent-wash active:bg-accent-wash"
+                className="absolute left-20 top-0 inline-flex size-11 items-center justify-center rounded-4xl text-foreground bg-accent-wash active:bg-accent-wash"
                 href="/"
               >
                 <Icon className="rotate-180" name="arrow" size={24} />
               </Link>
             )}
             <Link aria-label="Plus Print home" className="grid justify-items-center rounded-md" href="/">
-              <Image alt="" className="h-auto w-40" height={820} preload sizes="160px" src="/brand/logo.webp" width={1024} />
+              <Image alt="" className="h-auto w-32" height={320} preload sizes="160px" src="/brand/logo.webp" width={720} />
               <span className="text-sm leading-tight">&amp; Branding Solution</span>
             </Link>
           </div>
-          {children}
+          {enterFrom ? (
+            // "user" drops the slide for people who ask their device to reduce motion.
+            <MotionConfig reducedMotion="user">
+              <motion.div
+                animate={{ opacity: 1, x: 0 }}
+                className="grid gap-8"
+                initial={{ opacity: 0, x: offset }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              >
+                {children}
+              </motion.div>
+            </MotionConfig>
+          ) : (
+            children
+          )}
         </div>
       </main>
     </div>

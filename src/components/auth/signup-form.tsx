@@ -68,7 +68,7 @@ export function SignupForm() {
 
   if (confirmationEmail) {
     return (
-      <AuthLayout showBack>
+      <AuthLayout enterFrom="right" showBack>
         <div className="grid gap-3">
           <h1 className="m-0 text-2xl font-medium tracking-tight">Check your email</h1>
           <p className="m-0 wrap-break-word text-sm text-muted">
@@ -84,7 +84,7 @@ export function SignupForm() {
   }
 
   return (
-    <AuthLayout showBack>
+    <AuthLayout enterFrom="right" showBack>
       <AuthHeading
         description="Your CEO approves it before you can see any work."
         title="Create your account"

@@ -49,7 +49,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthLayout showBack>
+    <AuthLayout enterFrom="left" showBack>
       <AuthHeading
         description="Use the email and password for your account."
         title="Sign in to your workspace"
@@ -60,7 +60,7 @@ export function LoginForm() {
         <PasswordField {...fields.field("password")} autoComplete="current-password" placeholder="Enter your password" />
         <TextLink href="/forgot-password" className="-mt-5 text-sm">Forgot password?</TextLink>
         <FormError>{error}</FormError>
-        <Button disabled={isSigningIn} type="submit">
+        <Button disabled={isSigningIn} type="submit" >
           {isSigningIn ? "Signing in…" : "Sign in"}
         </Button>
         <span>I don’t have an account? <TextLink href="/signup">Sign up</TextLink></span>

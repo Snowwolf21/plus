@@ -91,12 +91,17 @@
   }
 
   input::placeholder {
-    color: #6b4a78;
+    color: var(--brand-purple);
+  }
+
+  /* The white field already stands out on purple, so only an error needs a border. */
+  input:not([aria-invalid="true"]) {
+    border-color: transparent;
   }
 
   input:focus-visible {
-    outline: 3px solid var(--brand-yellow);
-    outline-offset: 2px;
+    outline: 2px solid var(--brand-yellow);
+    outline-offset: 0;
   }
 
   /* The show/hide password button sits on the white field. */
@@ -115,10 +120,12 @@
   }
 
   button[type="submit"] {
-    min-height: 3.75rem;
+    justify-self: center;
+    min-height: 2.75rem;
+    padding-inline: 2rem;
     background: var(--brand-yellow);
     color: var(--brand-purple);
-    font-size: 1.25rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.03em;
     text-transform: uppercase;
