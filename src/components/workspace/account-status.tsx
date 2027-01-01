@@ -1,11 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { MessageScreen } from "@/components/ui/message-screen";
+import { PendingApproval } from "./pending-approval";
 
 const waiting = {
-  pending: {
-    title: "Waiting for CEO approval",
-    message: "You will see the workspace once the CEO approves you and sets your role.",
-  },
   inactive: {
     title: "Your account is turned off",
     message: "Ask your CEO to turn it back on.",
@@ -22,7 +19,10 @@ export function AccountStatus({
   onRetry: () => void;
   onSignOut: () => void;
 }) {
-  if (status === "pending" || status === "inactive") {
+  if (status === "pending") {
+    return <PendingApproval onRetry={onRetry} onSignOut={onSignOut} />;
+  }
+  if (status === "inactive") {
     return (
       <MessageScreen {...waiting[status]}>
         <div className="flex gap-3">

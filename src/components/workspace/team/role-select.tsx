@@ -19,7 +19,8 @@ export function RoleSelect({ value, onChange, placeholder, ...props }: RoleSelec
       value={value}
     >
       {placeholder && <option disabled value="">{placeholder}</option>}
-      {roles.map((role) => (
+      {/* The one CEO seat is filled by `npm run create-ceo`, never from here. */}
+      {roles.filter((role) => role !== "ceo").map((role) => (
         <option key={role} value={role}>{roleLabels[role]}</option>
       ))}
     </Select>

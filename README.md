@@ -47,19 +47,25 @@ described under Accounts.
 While someone waits, Supabase Auth holds their name, email and hashed password. That is needed
 so they can sign in once approved.
 
-The first CEO has nobody to approve them. Sign up, confirm your email, then run this once in
-the SQL editor:
+There is exactly one CEO, and the database refuses a second. Create that account once, after
+applying the migrations:
 
-```sql
-insert into public.profiles (id, name, email, role, active)
-select id, public.signup_name(raw_user_meta_data, email), email, 'ceo', true
-from auth.users
-where email = 'you@example.com';
+```bash
+npm run create-ceo
 ```
 
-After that, the CEO approves everyone else. Later role changes and account changes made by a
-manager also need CEO approval. When someone leaves, deactivate the account instead of
-deleting it: their jobs still refer to it.
+It asks for the project's secret (service role) key, then the CEO's email, name and password.
+It uses the project in `.env.local`; set `SUPABASE_URL` to target another. Nothing is saved to
+disk, and the secret key must never go in a `NEXT_PUBLIC_` variable or in git. If the email has
+already signed up, that account becomes the CEO and keeps its password.
+
+After that, the CEO approves everyone else, and only the CEO changes roles and accounts.
+Managers can see the team but not change it. When someone leaves, deactivate the account
+instead of deleting it: their jobs still refer to it.
+
+Approval news appears as a message in the app, checked every 15 seconds while it is open. The
+waiting person sees their account activate, and managers are told who joined, including people
+approved since their last visit in the same browser. No email is sent.
 
 ## Who can do what
 
@@ -69,7 +75,7 @@ the API without the app.
 | Role     | Sees                                        | Can change                              |
 | -------- | ------------------------------------------- | --------------------------------------- |
 | CEO      | Everything                                  | Orders, assignments, team, approvals    |
-| Manager  | All jobs, activity, own team requests       | Orders, assignments, team requests      |
+| Manager  | All jobs, activity, team members and roles  | Orders, assignments                     |
 | Designer | Jobs assigned to them                       | Design status of their jobs             |
 | Operator | Print-ready work and jobs they are printing | Print status of those jobs              |
 

@@ -29,7 +29,12 @@ export function getPageCopy(
     case "activity":
       return { title: "System activity", description: "Recent handoffs and changes across the print workflow." };
     case "settings":
-      return { title: "Team & settings", description: "Manage who can use the workspace and how their roles are assigned." };
+      return {
+        title: "Team & settings",
+        description: role === "manager"
+          ? "See who is on the team and what they do."
+          : "Manage who can use the workspace and how their roles are assigned.",
+      };
     default:
       return {
         title: section === "orders" ? "Orders" : productionTitles[role],

@@ -9,7 +9,7 @@ export function TeamSettings({ me }: { me: TeamMember }) {
   return (
     <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] items-start gap-4 max-[900px]:grid-cols-1">
       {me.role === "ceo" && <SignupQueue />}
-      <ChangeRequests me={me} />
+      {me.role === "ceo" && <ChangeRequests />}
       <MemberTable me={me} />
       <PrintCatalog />
     </div>

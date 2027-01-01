@@ -18,7 +18,11 @@ export function MemberTable({ me }: { me: TeamMember }) {
     <Panel aria-labelledby="team-heading" className="min-w-0 overflow-hidden">
       <PanelBar className="min-h-20 gap-4">
         <PanelHeading
-          description="Manager changes to roles and accounts require CEO approval."
+          description={
+            me.role === "manager"
+              ? "Everyone on the team and their role. Only the CEO can make changes."
+              : "Change roles and turn accounts on or off."
+          }
           id="team-heading"
           small
           title="Workspace members"
@@ -37,7 +41,7 @@ export function MemberTable({ me }: { me: TeamMember }) {
           <TableBody className="max-sm:grid max-sm:gap-3 max-sm:p-3">
             {team.map((member) => (
               <MemberRow
-                isManager={me.role === "manager"}
+                readOnly={me.role === "manager"}
                 key={member.id}
                 member={member}
                 onRoleChange={changeRole}

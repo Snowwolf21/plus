@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "create-ceo": "node --env-file-if-exists=.env.local scripts/create-ceo.mjs",
     "test": "node --test src/lib/*.test.ts",
     "test:e2e": "playwright test"
   },

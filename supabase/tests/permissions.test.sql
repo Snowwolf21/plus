@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'ceo@test.local'),
@@ -100,16 +100,18 @@ select is((select count(*)::int from public.assignment_locks()), 0,
   'assignment locks are only shown to managers');
 select pg_temp.sign_in(2);
 
-select public.change_member('00000000-0000-0000-0000-000000000007', 'active', 'true');
+select throws_ok(
+  $$ select public.change_member('00000000-0000-0000-0000-000000000007', 'active', 'true') $$,
+  'P0001', 'Your account cannot make this change.', 'a manager cannot change the team');
 select is(
-  (select active from public.profiles where email = 'new@test.local'), false,
-  'a manager change waits for approval');
+  (select count(role)::int from public.profiles), 7,
+  'a manager sees every team member and role');
 
 select pg_temp.sign_in(1);
-select public.decide_team_request((select id from public.team_change_requests), true);
+select public.change_member('00000000-0000-0000-0000-000000000007', 'active', 'true');
 select is(
   (select active from public.profiles where email = 'new@test.local'), true,
-  'CEO approval applies the change');
+  'a CEO change applies at once');
 select throws_ok(
   $$ select public.change_member('00000000-0000-0000-0000-000000000001', 'active', 'false') $$,
   'P0001', 'The last active CEO account cannot be removed.', 'the last CEO stays active');
@@ -134,6 +136,12 @@ select pg_temp.sign_in(1);
 select results_eq(
   'select name from public.pending_signups()', array['Ada Applicant'],
   'the CEO sees confirmed sign-ups only');
+select throws_ok(
+  $$ select public.approve_signup('00000000-0000-0000-0000-000000000008', 'ceo') $$,
+  '23505', null, 'a sign-up cannot be approved as a second CEO');
+select throws_ok(
+  $$ select public.change_member('00000000-0000-0000-0000-000000000002', 'role', 'ceo') $$,
+  '23505', null, 'a team member cannot be made a second CEO');
 select public.approve_signup('00000000-0000-0000-0000-000000000008', 'operator');
 select results_eq(
   $$ select role::text, active from public.profiles where email = 'applicant@signup.local' $$,

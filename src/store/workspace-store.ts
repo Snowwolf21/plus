@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { searchSchema } from "@/lib/action-schemas";
 import { orderInputSchema, type JobStatus, type PrintJob, type Role, type WorkspaceSection } from "@/lib/production";
 import { getSupabase } from "@/lib/supabase";
+import { approvalNotice } from "@/lib/approval-notice";
 import { saveNotice } from "@/lib/save-notice";
 import { fetchWorkspace, type WorkspaceData } from "@/lib/workspace-data";
 import { canAccessSection, defaultSectionForRole } from "@/lib/access";
@@ -29,6 +30,10 @@ type WorkspaceStore = Omit<WorkspaceData, "me"> & {
   search: string;
   filterStatus: FilterStatus;
   notice: string;
+  /** News that arrives on its own: an approval, not the result of an action. */
+  approvalMessage: string;
+  clearApprovalMessage: () => void;
+  checkForNewStaff: () => Promise<void>;
   load: () => Promise<boolean>;
   signOut: () => Promise<void>;
   selectWorkloadMember: (memberId: string | null) => void;
@@ -77,9 +82,27 @@ const signedOutState = {
   search: "",
   filterStatus: "all" as FilterStatus,
   notice: "",
+  approvalMessage: "",
 };
 
 let latestLoad = 0;
+
+/** What to announce after loading: an activated account, or staff a manager has not seen. */
+function approvalNews(previousStatus: string, { me, team }: WorkspaceData): string {
+  let news = previousStatus === "pending" ? "Your account is activated. Welcome to the team." : "";
+  if (me.role !== "manager") return news;
+  // Remembered in this browser, so approvals made while signed out are announced too.
+  const key = `plus-known-team:${me.id}`;
+  try {
+    const known: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (Array.isArray(known)) news ||= approvalNotice(known, team);
+    localStorage.setItem(key, JSON.stringify(team.map((member) => member.id)));
+  } catch (error) {
+    // Blocked or damaged storage only costs the notification.
+    console.error(error);
+  }
+  return news;
+}
 
 export const useWorkspaceStore = create<WorkspaceStore>()((set, get) => {
   /** Runs one Server Action at a time, then reloads. */
@@ -136,9 +159,11 @@ export const useWorkspaceStore = create<WorkspaceStore>()((set, get) => {
           set({ ...signedOutState, status: workspace });
           return true;
         }
+        const news = approvalNews(get().status, workspace);
         set((state) => ({
           ...workspace,
           status: "ready",
+          approvalMessage: news || state.approvalMessage,
           section:
             state.status === "ready" && canAccessSection(workspace.me.role, state.section)
               ? state.section
@@ -202,6 +227,16 @@ export const useWorkspaceStore = create<WorkspaceStore>()((set, get) => {
     },
     clearNotice() {
       set({ notice: "" });
+    },
+    clearApprovalMessage() {
+      set({ approvalMessage: "" });
+    },
+    async checkForNewStaff() {
+      if (get().isSaving) return;
+      // Only the ids, so checking often stays cheap. A failure is retried next time.
+      const { data } = await getSupabase().from("profiles").select("id");
+      const known = new Set(get().team.map((member) => member.id));
+      if (!get().isSaving && data?.some((row) => !known.has(row.id))) await get().load();
     },
     validateField(field, value) {
       const result = orderInputSchema.shape[field].safeParse(value);

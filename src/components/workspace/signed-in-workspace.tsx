@@ -30,10 +30,12 @@ export function SignedInWorkspace({ me }: { me: TeamMember }) {
       ? state.jobs.filter((job) => job.status === "ready_for_print" && isInOperatorQueue(job, me.id)).length
       : 0,
   );
-  const pendingApprovals = useWorkspaceStore(
-    (state) =>
-      state.teamChangeRequests.filter((request) => request.status === "pending").length +
-      state.pendingSignups.length,
+  // Only the CEO has anything to decide.
+  const pendingApprovals = useWorkspaceStore((state) =>
+    me.role === "ceo"
+      ? state.teamChangeRequests.filter((request) => request.status === "pending").length +
+        state.pendingSignups.length
+      : 0,
   );
   const navItems = getNavItems(me.role, { readyToStart, pendingApprovals });
 
