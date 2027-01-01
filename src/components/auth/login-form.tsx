@@ -48,7 +48,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout artwork="sign-in">
       <AuthHeading
         description="Use the email and password for your account."
         title="Sign in to your workspace"

@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button";
-import { WorkflowPreview } from "./workflow-preview";
 
 export function Hero() {
   return (
@@ -19,7 +19,20 @@ export function Hero() {
           Made for the people coordinating, designing and producing every job.
         </p>
       </div>
-      <WorkflowPreview />
+      <figure className="m-0">
+        <Image
+          alt="An offset press feeding printed sheets under cyan and navy ink rollers."
+          className="h-auto w-full rounded-xl object-cover"
+          height={1024}
+          preload
+          sizes="(max-width: 900px) 100vw, 58vw"
+          src="/images/press-floor.webp"
+          width={1536}
+        />
+        <figcaption className="mt-3 text-sm text-muted">
+          On the press floor, where a job becomes a run.
+        </figcaption>
+      </figure>
     </section>
   );
 }
