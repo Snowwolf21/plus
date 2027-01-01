@@ -34,3 +34,8 @@ export function TableHeader({ className = "", ...props }: TableHeaderProps) {
 export function TableCell({ className = "", ...props }: TableCellProps) {
   return <td className={`px-4 py-3 align-top ${className}`} {...props} />;
 }
+
+/** Names a value on phones, where the table head is hidden and rows stack as cards. */
+export function MobileLabel({ className = "", ...props }: HTMLAttributes<HTMLSpanElement>) {
+  return <span className={`hidden text-xs text-muted max-sm:block ${className}`} {...props} />;
+}

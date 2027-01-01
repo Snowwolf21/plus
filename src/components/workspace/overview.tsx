@@ -1,7 +1,27 @@
-import { formatCurrency, type PrintJob, type Role } from "@/lib/production";
-import { ActivityPanel } from "./activity";
+import { formatCurrency, isInOperatorQueue, type PrintJob, type Role } from "@/lib/production";
 import { Icon } from "./icon";
-import type { ActivityItem, WorkflowCounts } from "./types";
+import type { ActivityItem, WorkflowCounts } from "@/lib/types";
+
+function ActivityPanel({ activity }: { activity: ActivityItem[] }) {
+  return (
+    <section className="min-h-66 rounded-lg border border-soft bg-surface p-5 max-sm:min-h-0 max-sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="m-0 text-base font-semibold tracking-tight">Recent activity</h2>
+          <p className="mt-1 text-sm text-muted">Latest workflow updates</p>
+        </div>
+        <Icon className="text-muted" name="activity" size={18} />
+      </div>
+      {activity.length > 0 ? (
+        <p className="mt-5 text-sm text-muted">
+          {activity.length} recent {activity.length === 1 ? "update" : "updates"}
+        </p>
+      ) : (
+        <p className="mt-5 text-sm text-muted">No recent activity</p>
+      )}
+    </section>
+  );
+}
 
 export function RoleOverview({
   role,
@@ -20,7 +40,7 @@ export function RoleOverview({
     <>
       <Metrics role={role} personId={personId} jobs={jobs} counts={counts} />
       {(role === "ceo" || role === "manager") && (
-        <div className="mt-4 grid grid-cols-[minmax(260px,0.9fr)_minmax(330px,1.1fr)] gap-4 max-[900px]:grid-cols-2 max-sm:mt-3 max-sm:grid-cols-1 max-sm:gap-3">
+        <div className="mt-4 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 max-[900px]:grid-cols-2 max-sm:mt-3 max-sm:grid-cols-1 max-sm:gap-3">
           <SalesOrdersPanel jobs={jobs} />
           <StagePanel counts={counts} />
           <ActivityPanel activity={activity.slice(0, 3)} />
@@ -147,11 +167,14 @@ function Metrics({
   const assigned = jobs.filter(
     (job) => job.designerId === personId && job.status !== "complete",
   );
+  const operatorQueue = jobs.filter((job) => isInOperatorQueue(job, personId));
+  const beforePrint =
+    counts.awaitingDesign + counts.designing + counts.needsClarification;
   const metrics =
     role === "ceo"
       ? [
           { label: "Active jobs", value: counts.active, note: "Across all stages", icon: "production" as const },
-          { label: "In design", value: counts.awaitingDesign + counts.designing + counts.needsClarification, note: `${counts.needsClarification} need clarification`, icon: "orders" as const },
+          { label: "Before print", value: beforePrint, note: `${counts.needsClarification} ${counts.needsClarification === 1 ? "needs" : "need"} clarification`, icon: "orders" as const },
           { label: "Print queue", value: counts.readyToPrint + counts.printing, note: `${counts.readyToPrint} ready to start`, icon: "overview" as const },
           { label: "Completed", value: counts.complete, note: "In this demo dataset", icon: "activity" as const },
         ]
@@ -164,16 +187,16 @@ function Metrics({
           ]
         : role === "designer"
           ? [
-              { label: "Assigned to you", value: assigned.length, note: "Open design work", icon: "production" as const },
+              { label: "Assigned to you", value: assigned.length, note: "All unfinished jobs", icon: "production" as const },
               { label: "To start", value: assigned.filter((job) => job.status === "awaiting_design").length, note: "Waiting in your queue", icon: "orders" as const },
               { label: "In progress", value: assigned.filter((job) => job.status === "in_design").length, note: "Currently being designed", icon: "clock" as const },
               { label: "Need clarification", value: assigned.filter((job) => job.status === "needs_clarification").length, note: "Waiting on the manager", icon: "activity" as const },
             ]
           : [
-              { label: "Ready to start", value: counts.readyToPrint, note: "Approved for production", icon: "overview" as const },
-              { label: "Currently printing", value: counts.printing, note: "Active print runs", icon: "production" as const },
-              { label: "Completed", value: counts.complete, note: "In this demo dataset", icon: "activity" as const },
-              { label: "Design queue", value: counts.awaitingDesign + counts.designing, note: "Not yet print-ready", icon: "orders" as const },
+              { label: "Ready to start", value: operatorQueue.filter((job) => job.status === "ready_for_print").length, note: "Approved for production", icon: "overview" as const },
+              { label: "Currently printing", value: operatorQueue.filter((job) => job.status === "printing").length, note: "Your active print runs", icon: "production" as const },
+              { label: "Completed", value: jobs.filter((job) => job.status === "complete" && job.operatorId === personId).length, note: "Finished by you", icon: "activity" as const },
+              { label: "Design queue", value: beforePrint, note: "Not yet print-ready", icon: "orders" as const },
             ];
 
   return (

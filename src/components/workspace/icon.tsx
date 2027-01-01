@@ -12,6 +12,7 @@ export type IconName =
   | "arrow"
   | "clock"
   | "check"
+  | "chevron"
   | "close";
 
 const iconPaths: Record<IconName, ReactNode> = {
@@ -65,6 +66,7 @@ const iconPaths: Record<IconName, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4.5 4.5L19 7" />,
+  chevron: <path d="m9 6 6 6-6 6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
 };
 

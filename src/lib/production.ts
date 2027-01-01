@@ -57,14 +57,23 @@ export const jobSchema = z.object({
   designerId: z.string().min(1),
   operatorId: z.string().min(1).nullable(),
   status: jobStatusSchema,
+  createdAt: z.string().min(1),
 });
 
 export const jobListSchema = z.array(jobSchema);
 export type PrintJob = z.infer<typeof jobSchema>;
 
 export const orderInputSchema = z.object({
-  customer: z.string().trim().min(2, "Enter the customer or business name."),
-  customerEmail: z.string().trim().email("Enter a valid email address."),
+  customer: z
+    .string()
+    .trim()
+    .min(2, "Enter the customer or business name.")
+    .max(120, "Keep the name to 120 characters."),
+  customerEmail: z
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(254, "That email address is too long."),
   customerPhone: z
     .string()
     .trim()
@@ -73,10 +82,14 @@ export const orderInputSchema = z.object({
   product: z.enum(["Flyers", "Stickers", "Banners"], {
     error: "Choose a print product.",
   }),
-  width: z.coerce.number().positive("Enter a width greater than zero."),
-  height: z.coerce.number().positive("Enter a height greater than zero."),
+  width: z.coerce.number().positive("Enter a width greater than zero.").lt(1_000_000, "Width is too large."),
+  height: z.coerce.number().positive("Enter a height greater than zero.").lt(1_000_000, "Height is too large."),
   unit: z.enum(["in", "mm"]),
-  material: z.string().trim().min(2, "Enter the print material."),
+  material: z
+    .string()
+    .trim()
+    .min(2, "Enter the print material.")
+    .max(100, "Keep the material to 100 characters."),
   quantity: z.coerce
     .number()
     .int("Quantity must be a whole number.")
@@ -87,11 +100,11 @@ export const orderInputSchema = z.object({
     .trim()
     .regex(/^\d+(?:\.\d{1,2})?$/, "Enter a price with up to two decimal places.")
     .transform((value) => Math.round(Number(value) * 100))
-    .refine((value) => value > 0, "Price per unit must be greater than zero."),
-  dueDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid due date."),
-  designerId: z.string().min(1, "Choose a designer."),
+    .refine((value) => value > 0, "Price per unit must be greater than zero.")
+    .refine((value) => value <= 100_000_000, "Price per unit cannot exceed $1,000,000."),
+  // Also refuses days that do not exist, such as 31 February.
+  dueDate: z.iso.date("Choose a valid due date."),
+  designerId: z.guid("Choose a designer."),
 });
 
 export type NewOrderInput = z.infer<typeof orderInputSchema>;
@@ -105,28 +118,42 @@ export type WorkspaceSection =
   | "activity"
   | "settings";
 
-export function canTransition(
-  role: Role,
-  current: JobStatus,
-  next: JobStatus,
+export function canManageOrders(role: Role): boolean {
+  return role === "ceo" || role === "manager";
+}
+
+export function isInOperatorQueue(
+  job: Pick<PrintJob, "status" | "operatorId">,
+  operatorId: string,
 ): boolean {
-  if (role === "designer") {
-    return (
-      (current === "awaiting_design" && next === "in_design") ||
-      (current === "in_design" &&
-        (next === "ready_for_print" || next === "needs_clarification")) ||
-      (current === "needs_clarification" && next === "in_design")
-    );
-  }
+  return (
+    (job.status === "ready_for_print" || job.status === "printing") &&
+    (!job.operatorId || job.operatorId === operatorId)
+  );
+}
 
-  if (role === "operator") {
-    return (
-      (current === "ready_for_print" && next === "printing") ||
-      (current === "printing" && next === "complete")
-    );
+export function summarizeSales(
+  jobs: Pick<PrintJob, "product" | "quantity" | "unitPriceCents" | "status">[],
+) {
+  const byProduct = new Map<PrintJob["product"], { jobs: number; valueCents: number }>();
+  let totalCents = 0;
+  let completed = 0;
+  for (const job of jobs) {
+    const valueCents = job.unitPriceCents * job.quantity;
+    const product = byProduct.get(job.product) ?? { jobs: 0, valueCents: 0 };
+    product.jobs += 1;
+    product.valueCents += valueCents;
+    byProduct.set(job.product, product);
+    totalCents += valueCents;
+    if (job.status === "complete") completed += 1;
   }
-
-  return false;
+  return {
+    totalCents,
+    completionRate: jobs.length ? Math.round((completed / jobs.length) * 100) : 0,
+    products: Array.from(byProduct, ([product, totals]) => ({ product, ...totals })).sort(
+      (first, second) => second.valueCents - first.valueCents,
+    ),
+  };
 }
 
 export function formatCurrency(cents: number): string {

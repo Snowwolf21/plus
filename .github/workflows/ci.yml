@@ -1,0 +1,30 @@
+name: Production checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npx supabase start
+      - name: Configure local test environment
+        run: |
+          npx supabase status -o env | sed -n \
+            -e 's/^API_URL="\(.*\)"$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="\(.*\)"$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            -e 's/^SERVICE_ROLE_KEY="\(.*\)"$/E2E_SUPABASE_SERVICE_ROLE_KEY=\1/p' >> "$GITHUB_ENV"
+      - run: npx supabase test db
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: E2E_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" npm run test:e2e
