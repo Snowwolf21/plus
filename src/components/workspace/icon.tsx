@@ -13,7 +13,9 @@ export type IconName =
   | "clock"
   | "check"
   | "chevron"
-  | "close";
+  | "close"
+  | "eye"
+  | "eyeOff";
 
 const iconPaths: Record<IconName, ReactNode> = {
   overview: (
@@ -68,6 +70,18 @@ const iconPaths: Record<IconName, ReactNode> = {
   check: <path d="m5 12 4.5 4.5L19 7" />,
   chevron: <path d="m9 6 6 6-6 6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <path d="m4 4 16 16" />
+    </>
+  ),
 };
 
 export function Icon({

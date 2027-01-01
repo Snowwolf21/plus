@@ -71,7 +71,7 @@ export function SignupForm() {
       <AuthLayout artwork="sign-up">
         <div className="grid gap-3">
           <h1 className="m-0 text-2xl font-medium tracking-tight">Check your email</h1>
-          <p className="m-0 break-words text-sm text-muted">
+          <p className="m-0 wrap-break-word text-sm text-muted">
             Open the link we sent to {confirmationEmail}. After that, your CEO approves the
             account and gives you a role.
           </p>
@@ -93,17 +93,17 @@ export function SignupForm() {
       <form className="grid gap-4" method="post" noValidate onSubmit={signUp}>
         {/* items-start: an error under one name must not stretch the other. */}
         <div className="grid grid-cols-2 items-start gap-3">
-          <TextField {...fields.field("firstName")} autoComplete="given-name" className="min-h-11" label="First name" maxLength={39} placeholder="Ada" required />
-          <TextField {...fields.field("lastName")} autoComplete="family-name" className="min-h-11" label="Last name" maxLength={39} placeholder="Lovelace" required />
+          <TextField {...fields.field("firstName")} autoComplete="given-name" className="min-h-11" label="First name" maxLength={39} placeholder="First name" required />
+          <TextField {...fields.field("lastName")} autoComplete="family-name" className="min-h-11" label="Last name" maxLength={39} placeholder="Last name" required />
         </div>
-        <TextField {...fields.field("email")} autoComplete="email" className="min-h-11" label="Email" placeholder="name@example.com" required type="email" />
-        <PasswordField {...fields.field("password")} placeholder="12 or more characters" />
-        <TextField {...fields.field("confirmPassword")} autoComplete="new-password" className="min-h-11" label="Confirm password" maxLength={72} placeholder="Type the password again" required type="password" />
+        <TextField {...fields.field("email")} autoComplete="email" className="min-h-11" label="Email" placeholder="Enter your email" required type="email" />
+        <PasswordField {...fields.field("password")} autoComplete="new-password" maxLength={72} placeholder="Enter your password" showStrength />
+        <TextField {...fields.field("confirmPassword")} autoComplete="new-password" className="min-h-11" label="Confirm password" maxLength={72} placeholder="Confirm your password" required type="password" />
         <FormError>{error}</FormError>
         <Button disabled={isSending} type="submit">
           {isSending ? "Creating account…" : "Create account"}
         </Button>
-        <TextLink href="/login">I already have an account</TextLink>
+        <span >I already have an account ? <TextLink href="/login">Sign in</TextLink></span>
       </form>
     </AuthLayout>
   );

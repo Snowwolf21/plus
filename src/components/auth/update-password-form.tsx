@@ -68,7 +68,7 @@ export function UpdatePasswordForm() {
         <>
           <AuthHeading title="Choose a new password" description="Use a password you haven’t used before." />
           <form className="grid gap-4" method="post" noValidate onSubmit={submit}>
-            <PasswordField {...fields.field("password")} placeholder="12 or more characters" />
+            <PasswordField {...fields.field("password")} autoComplete="new-password" maxLength={72} placeholder="12 or more characters" showStrength />
             <TextField {...fields.field("confirmPassword")} autoComplete="new-password" label="Confirm password" maxLength={72} required type="password" />
             <FormError>{error}</FormError>
             <Button disabled={saving} type="submit">{saving ? "Updating…" : "Update password"}</Button>

@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
         <>
           <AuthHeading title="Reset your password" description="Enter your email and we’ll send a reset link." />
           <form className="grid gap-4" method="post" noValidate onSubmit={submit}>
-            <TextField {...fields.field("email")} autoComplete="email" label="Email" placeholder="name@example.com" required type="email" />
+            <TextField {...fields.field("email")} autoComplete="email" label="Email" placeholder="Enter your email" required type="email" />
             <FormError>{error}</FormError>
             <Button disabled={sending} type="submit">{sending ? "Sending…" : "Send reset link"}</Button>
             <TextLink href="/login">Back to sign in</TextLink>

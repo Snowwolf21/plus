@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { passwordProblem } from "./password.ts";
+import { passwordProblem, passwordRequirementCount, passwordStrength } from "./password.ts";
 
 test("password needs 12 characters, both cases, a number and a special character", () => {
   assert.equal(passwordProblem("Abcdefgh1!xy"), "");
@@ -11,4 +11,10 @@ test("password needs 12 characters, both cases, a number and a special character
   assert.match(passwordProblem("Abcdefgh12xy"), /special character/);
   // A space is not in Supabase's list of special characters.
   assert.match(passwordProblem("Abcdefgh1 xy"), /special character/);
+});
+
+test("strength is full only when nothing is missing", () => {
+  assert.equal(passwordStrength(""), 0);
+  assert.equal(passwordStrength("Abcdefg1!xy"), passwordRequirementCount - 1);
+  assert.equal(passwordStrength("Abcdefgh1!xy"), passwordRequirementCount);
 });

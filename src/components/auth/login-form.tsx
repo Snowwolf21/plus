@@ -8,6 +8,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { loginSchema } from "@/lib/auth-validation";
 import { getSupabase } from "@/lib/supabase";
 import { AuthHeading, AuthLayout } from "./auth-layout";
+import { PasswordField } from "./password-field";
 import { useFieldErrors } from "./use-field-errors";
 
 export function LoginForm() {
@@ -55,14 +56,15 @@ export function LoginForm() {
       />
       {/* method="post" keeps the password out of the URL if submitted before the page is ready. */}
       <form className="grid gap-4" method="post" noValidate onSubmit={signIn}>
-        <TextField {...fields.field("email")} autoComplete="email" className="min-h-11" label="Email" placeholder="name@example.com" required type="email" />
-        <TextField {...fields.field("password")} autoComplete="current-password" className="min-h-11" label="Password" placeholder="Your password" required type="password" />
+        <TextField {...fields.field("email")} autoComplete="email" className="min-h-11" label="Email" placeholder="Enter your email" required type="email" />
+        <PasswordField {...fields.field("password")} autoComplete="current-password" placeholder="Enter your password" />
+        <TextLink href="/forgot-password" className="-mt-5 text-sm">Forgot password?</TextLink>
         <FormError>{error}</FormError>
         <Button disabled={isSigningIn} type="submit">
           {isSigningIn ? "Signing in…" : "Sign in"}
         </Button>
-        <TextLink href="/forgot-password">Forgot your password?</TextLink>
-        <TextLink href="/signup">Create an account</TextLink>
+        <span>I don’t have an account? <TextLink href="/signup">Sign up</TextLink></span>
+        
       </form>
     </AuthLayout>
   );

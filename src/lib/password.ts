@@ -11,6 +11,13 @@ const requirements = [
 export const passwordRule =
   "At least 12 characters, with an uppercase letter, a lowercase letter, a number and a special character.";
 
+export const passwordRequirementCount = requirements.length;
+
+/** How many of the requirements the password meets. */
+export function passwordStrength(password: string): number {
+  return requirements.filter(({ pattern }) => pattern.test(password)).length;
+}
+
 /** What the password still needs, or an empty string when it is strong enough. */
 export function passwordProblem(password: string): string {
   const missing = requirements
